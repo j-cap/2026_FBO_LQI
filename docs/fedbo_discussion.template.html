@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Discussion brief: online fleet cost sharing for contextual vehicle controller tuning. Problem, method, matched comparisons, verified results and proposed paper figures.">
+<title>Learning from fleet experiments · FedBO discussion brief</title>
+<style>
+:root{--ink:#182d40;--muted:#566a7b;--accent:#007f79;--line:#dce4eb;--paper:#fff;--wash:#f3f7fa;--warm:#9b6a21;--a:#63758b;--b:#b48135;--d:#007f79;--e:#8163ac}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}button{font:inherit;color:var(--ink);background:#fff;border:1px solid #bbcbd5;border-radius:5px;padding:8px 13px;min-height:42px}button:hover{background:var(--wash)}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #78b9b6;outline-offset:4px}.skip{position:absolute;top:8px;left:8px;transform:translateY(-150%);background:#fff;padding:8px;z-index:3}.skip:focus{transform:none}
+.masthead{max-width:1220px;margin:auto;padding:46px 34px 30px;border-bottom:1px solid var(--line)}.eyebrow{font-size:14px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 16px}.masthead h1{font-size:clamp(32px,4vw,51px);line-height:1.1;letter-spacing:-.035em;font-weight:700;margin:0 0 14px;max-width:920px}.subtitle{font-size:22px;line-height:1.4;color:var(--muted);margin:0 0 19px}.meta{font-size:14px;color:var(--muted)}.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}.tools span{font-size:14px;color:var(--muted)}
+.layout{max-width:1220px;margin:auto;display:grid;grid-template-columns:205px minmax(0,1fr);gap:42px;padding:30px 34px 70px}.toc{position:sticky;top:24px;align-self:start;font-size:14px;line-height:1.45}.toc p{font-weight:700;margin:0 0 12px;color:var(--muted)}.toc a{display:block;color:var(--muted);padding:7px 0;text-decoration:none}.toc a:hover,.toc a[aria-current]{color:var(--accent)}.toc .small{font-size:13px;line-height:1.55;margin-top:24px;border-top:1px solid var(--line);padding-top:15px;font-weight:400}.content{min-width:0}.content section{padding:0 0 33px;margin:0 0 32px;border-bottom:1px solid var(--line)}.content section:last-child{border-bottom:0}.content h2{font-size:29px;line-height:1.25;letter-spacing:-.018em;margin:0 0 18px}.content h3{font-size:20px;line-height:1.35;margin:26px 0 10px}.content p{margin:0 0 15px}.content li{margin-bottom:9px}.content ul,.content ol{padding-left:23px}.lead{font-size:21px;line-height:1.55}.statement{border-left:4px solid var(--accent);padding:4px 0 4px 22px;margin:22px 0;color:var(--ink);font-size:23px;line-height:1.45;letter-spacing:-.01em}.note{background:var(--wash);border-left:3px solid #a6bccb;padding:17px 20px;margin:20px 0;font-size:16px}.note p:last-child{margin-bottom:0}.scope{border-left-color:var(--warm);background:#faf7f1}.result-line{font-size:18px;line-height:1.5;padding:17px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:20px 0}.result-line strong{color:var(--accent)}.equation{font-family:"Cambria Math",Georgia,serif;font-size:20px;line-height:1.7;background:#f6f8fa;padding:17px 22px;margin:18px 0;overflow-wrap:anywhere}.equation .subline{display:block;font:15px/1.6 system-ui,sans-serif;color:var(--muted);margin-top:8px}.eq-inline{font-family:"Cambria Math",Georgia,serif;white-space:nowrap}.table-wrap{overflow-x:auto;margin:18px 0 13px;max-width:100%}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}th,td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--line)}thead th{font-weight:650;background:#f1f6f8;color:#29475c;border-top:1px solid var(--line)}tbody th{font-weight:550}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.legend{display:flex;flex-wrap:wrap;gap:12px 20px;margin:12px 0;font-size:14px}.legend span{display:inline-flex;align-items:center;gap:7px}.swatch{width:20px;height:4px;display:inline-block;background:var(--series)}.caption{color:var(--muted);font-size:14px;line-height:1.55;margin-top:10px!important}.evidence{font-size:14px;font-weight:650;color:var(--accent);margin:0 0 9px!important}figure{margin:22px 0 26px;break-inside:avoid}figure img{display:block;width:100%;height:auto}.full-figure{margin-left:-18px;margin-right:-18px}figcaption{color:var(--muted);font-size:14px;line-height:1.55;margin-top:10px}figcaption strong{color:var(--ink)}code{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;background:#f1f5f7;padding:1px 4px;border-radius:3px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f6f8;padding:16px;font-size:14px}.technical{margin:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}.technical summary{font-weight:650;color:var(--ink);cursor:pointer;min-height:30px}.technical[open] summary{margin-bottom:18px}.technical .body{font-size:16px}.technical .body h3{font-size:18px}.checks{font-size:15px;color:var(--muted)}.refs li{margin-bottom:16px}.refs a{overflow-wrap:anywhere}.sources{font-size:14px}.source-list code{font-size:12px}footer{max-width:1220px;margin:auto;border-top:1px solid var(--line);padding:24px 34px 40px;font-size:14px;color:var(--muted)}
+.architecture{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1.05fr) 26px minmax(0,.92fr);gap:6px;align-items:stretch;margin:18px 0}.actor{border:1px solid #bacdd7;border-radius:4px;padding:15px 14px;background:#fff}.actor h3{font-size:17px;margin:0 0 10px}.actor p{font-size:14px;line-height:1.5;margin-bottom:10px}.actor ul{font-size:14px;line-height:1.5;padding-left:18px;margin:8px 0}.actor li{margin-bottom:7px}.actor .actor-label{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}.channel{margin:12px 0;padding-top:12px;border-top:1px solid var(--line)}.channel strong{font-size:14px}.channel p{margin:5px 0 0;font-size:13px;color:var(--muted)}.connector{width:26px;height:30px;align-self:center;color:#678d99}.architecture-foot{font-size:14px;line-height:1.55;background:#edf6f5;padding:13px 17px;color:#285e5a}.protocol{counter-reset:trial;list-style:none;padding:0!important}.protocol li{padding:0 0 15px 40px;position:relative;counter-increment:trial;margin:0}.protocol li:before{content:counter(trial);position:absolute;left:0;top:2px;width:25px;height:25px;display:grid;place-items:center;background:#eaf3f3;color:var(--accent);font-size:14px;font-weight:700;border-radius:50%}.decision-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.decision{padding:16px 0;border-top:2px solid var(--line)}.decision h3{margin:0 0 9px;font-size:18px}.decision p{font-size:16px;margin:0}.fig-plan td:first-child{min-width:115px}.status{font-size:13px;font-weight:600;color:var(--accent)}
+@media(max-width:1020px){.layout{grid-template-columns:165px minmax(0,1fr);gap:25px;padding-left:24px;padding-right:24px}.masthead{padding-left:24px;padding-right:24px}.architecture{grid-template-columns:1fr}.connector{transform:rotate(90deg);justify-self:center;margin:3px}.actor{padding:16px 18px}.actor p,.actor ul{font-size:15px}.channel p{font-size:14px}.actor h3{font-size:18px}.actor .actor-label{font-size:13px}}
+@media(max-width:760px){body{font-size:16px}.masthead{padding:29px 20px 24px}.subtitle{font-size:19px}.layout{display:block;padding:20px 20px 40px}.toc{position:static;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:25px;display:flex;gap:4px 16px;flex-wrap:wrap}.toc p{flex-basis:100%;margin-bottom:3px}.toc a{padding:5px 0}.toc .small{display:none}.content h2{font-size:26px}.lead{font-size:19px}.statement{font-size:21px;padding-left:16px}.decision-grid{grid-template-columns:1fr;gap:0}.full-figure{margin-left:-10px;margin-right:-10px}.equation{font-size:18px;padding:15px}.tools{align-items:flex-start}.tools span{max-width:100%}th,td{padding:10px 8px}footer{padding:20px}.table-wrap:focus{outline:2px solid var(--accent)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{@page{size:A4;margin:14mm 14mm 16mm}body{font-size:10.5pt;line-height:1.5;color:#14293c}.masthead{padding:0 0 16px}.masthead h1{font-size:27pt}.subtitle{font-size:14pt}.eyebrow,.meta{font-size:9pt}.tools,.toc,.skip{display:none!important}.layout{display:block;padding:20px 0 0;max-width:none}.content section{padding-bottom:18px;margin-bottom:20px}.content h2{font-size:17pt;break-after:avoid}.content h3{font-size:12.5pt;break-after:avoid}.content p{orphans:3;widows:3}.lead{font-size:12pt}.statement{font-size:14pt}.note,.result-line{font-size:10pt}.caption,figcaption,.evidence,.sources,.checks{font-size:9pt}.technical .body{font-size:10pt}.technical summary{font-size:10.5pt}.equation{font-size:12pt}.equation .subline{font-size:9pt}.architecture{grid-template-columns:minmax(0,1fr) 18px minmax(0,1.05fr) 18px minmax(0,.92fr)}.connector{width:18px;transform:none}.actor h3{font-size:11pt}.actor p,.actor ul{font-size:9pt}.channel p,.channel strong{font-size:9pt}.actor .actor-label{font-size:8pt}.architecture-foot{font-size:9pt}.actor{padding:10px}.full-figure{margin-left:0;margin-right:0}table{font-size:9pt}th,td{padding:7px 6px}thead{display:table-header-group}tr{break-inside:avoid}.table-wrap{overflow:visible}figure{break-inside:avoid}a{color:inherit;text-decoration:none}.decision-grid{grid-template-columns:1fr 1fr}.decision p{font-size:10pt}.decision h3{font-size:11pt}footer{padding:15px 0 0;font-size:9pt}code{font-size:8pt;background:transparent}.source-list{columns:2}pre{font-size:8.5pt}button{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <p class="eyebrow">Research discussion brief · 30 November 2026</p>
+  <h1>Learning from fleet experiments</h1>
+  <p class="subtitle">Contextual Bayesian optimization for vehicle controller tuning</p>
+  <p class="meta">Jakob Weber · Working paper concept for discussion with colleagues · Framing and figure plan remain open</p>
+  <div class="tools"><span>Self-contained document · figures included · opens offline</span><div><button type="button" id="expand-details" aria-pressed="false">Expand technical details</button> <button type="button" id="print-document">Print / save PDF</button></div></div>
+</header>
+<div class="layout">
+<nav class="toc" aria-label="Document contents">
+  <p>In this brief</p>
+  <a href="#question">The central question</a><a href="#problem">Problem and target</a><a href="#setting">Dynamics and trajectories</a><a href="#method">Proposed method</a><a href="#comparisons">Comparisons and protocol</a><a href="#metric">What success measures</a><a href="#results">Results and interpretation</a><a href="#communication">Communication</a><a href="#figures">Paper and figure plan</a><a href="#discussion">Points to settle</a><a href="#sources">Sources and provenance</a>
+  <p class="small">Reading route: start with the question, inspect the budget and quality figures, then use the final discussion points to agree on the paper’s scope.</p>
+</nav>
+<main id="main" class="content">
+<section id="question">
+  <h2>What should the paper answer?</h2>
+  <p class="lead">Vehicles can exchange controllers that worked well. Does sharing information about <em>how controllers perform</em> provide additional value when all methods use the same paid local-verification rule?</p>
+  <blockquote class="statement">Online sharing of contextual cost information accelerates vehicle-controller tuning and improves finite-budget controller quality beyond locally verified peer-controller transfer in the tested homogeneous fleet.</blockquote>
+  <p>This is a claim about the value of an information channel in a closed-loop tuning procedure. The proposed paper connects a practical control problem, a shared/local probabilistic cost model, and a matched experiment that separates cost learning from simply copying good gains.</p>
+  <p class="result-line">At <strong>100 total paid tests</strong>, D achieves <strong>@@D100@@</strong> near-reference context success, versus <strong>@@E100@@</strong> for matched local E: <strong>+@@DELTA100@@ percentage points</strong> across ten programmes.</p>
+  <div class="note scope"><p><strong>Terminology to agree.</strong> Trajectories and failed-test labels stay local, but the implemented cost channel shares gain/context/cost observations. Those are training observations of the BO surrogate. “Collaborative” or “fleet-informed” is the precise working framing; a strict observation-private federated-learning claim would require a different information-access assumption and implementation.</p></div>
+</section>
+
+<section id="problem">
+  <h2>The control problem and desired outcome</h2>
+  <p>A fixed feedback structure must track reference paths while limiting steering activity. Its three gains, <span class="eq-inline">θ = (K<sub>y</sub>, K<sub>ψ</sub>, K<sub>r</sub>)</span>, can be tuned, but one test evaluates only one gain vector under one operating condition. The cost changes with speed and trajectory frequency, so the desired result is a context-dependent controller catalogue, <span class="eq-inline">c ↦ θ̂<sub>i</sub>(c)</span>, rather than a single gain vector for the entire task.</p>
+  <p>Each trial supplies an externally scheduled context <span class="eq-inline">c = (v, f)</span>. The learner selects gains for that context and receives a closed-loop outcome. Learning occurs <strong>between 25-second trials</strong>. The experiment is episodic; it does not demonstrate continuously changing gains during unrestricted road driving.</p>
+  <p>The budget is sparse relative to the tuning task: even 100 paid tests give about 5.6 tests per context on average over 18 contexts. Those tests include factory initialization, peer verification and failures. A locally observed good controller can be reused immediately in that context. A peer controller must first receive a local test under the declared commissioning protocol.</p>
+  <p>Peers can supply two kinds of useful experience. A successful controller supplies a candidate to verify. Other eligible gain evaluations—including gains that never became a peer’s incumbent—supply information about the shape of the cost function. That second source may improve the next BO proposal.</p>
+  <div class="note"><p><strong>Where fleet diversity comes from here.</strong> The nine clients have identical nominal plant parameters, but different realized context sequences and measurement noise. They sample the same declared context distribution. This is not evidence for route-specific client distributions or physically heterogeneous vehicles.</p></div>
+</section>
+
+<section id="setting">
+  <h2>Dynamics, controller and reference trajectories</h2>
+  <p>The simulated plant is the nonlinear six-state dynamic bicycle model inherited from the CFL feedforward work: planar position, heading, longitudinal and lateral velocity, and yaw rate. Front/rear tire forces follow a Pacejka law with a combined-force friction limit. The longitudinal feedback and kinematic steering feedforward remain fixed.</p>
+  <div class="equation" aria-label="Controller structure">δ<sub>ff</sub> = arctan(Lκ<sub>ref</sub>), &nbsp; δ<sub>fb</sub> = K<sub>y</sub>e<sub>y</sub> + K<sub>ψ</sub>e<sub>ψ</sub> + K<sub>r</sub>(r<sub>ref</sub> − r)
+    <span class="subline">Reference-minus-actual tracking errors are used. The feedback is clipped, feedforward is added, and total steering angle and slew rate are limited before application. The tuned variables are direct feedback gains, rather than LQI Q/R weights.</span></div>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Quantity</th><th scope="col">Frozen main-study setting</th></tr></thead><tbody>
+    <tr><th scope="row">Fleet</th><td>Nine homogeneous compact vehicles; m = 1,220 kg, I<sub>z</sub> = 1,500 kg m², l<sub>f</sub> = 1.05 m, l<sub>r</sub> = 1.45 m, μ = 0.9</td></tr>
+    <tr><th scope="row">Speed choices</th><td>20, 22, 24, 26, 28 and 30 m/s</td></tr>
+    <tr><th scope="row">Trajectory frequencies</th><td>0.1, 0.3 and 0.6 Hz; six speeds × three frequencies = 18 contexts</td></tr>
+    <tr><th scope="row">Trial</th><td>25 s; sampled feedback every 0.05 s; one fixed speed/frequency context and one fixed gain vector per trial</td></tr>
+    <tr><th scope="row">Steering and acceleration</th><td>Angle ±12°; slew rate ±300°/s; longitudinal command from −6 to +3 m/s²</td></tr>
+    <tr><th scope="row">Public candidate set</th><td>1,292 gain vectors; K<sub>y</sub> ∈ [0.0005, 0.15], K<sub>ψ</sub>, K<sub>r</sub> ∈ [0.01, 1]</td></tr>
+    <tr><th scope="row">Initial controller</th><td>Factory gain (0.005, 0.1, 0.1); its first local test is charged</td></tr>
+  </tbody></table></div>
+  <p>Reference curvature is a smoothly windowed sinusoid. Its amplitude scales with 1/v² so all contexts have the same peak reference lateral acceleration of 2.5 m/s². Thus frequency changes the temporal demand while speed changes the dynamics and path geometry. A smooth window is active from 2 to 22 seconds, with two-second ramps and straight recovery.</p>
+  <div class="equation">κ<sub>ref</sub>(t) = (2.5 / v²) · normalized[w(t) sin(2πf(t − 2 s))]</div>
+  <details class="technical"><summary>Dynamic model and evaluation details</summary><div class="body">
+    <div class="equation">x = (X, Y, ψ, v<sub>x</sub>, v<sub>y</sub>, r), &nbsp; u = (δ, a<sub>x</sub>)<br>
+    Ẋ = v<sub>x</sub> cos ψ − v<sub>y</sub> sin ψ, &nbsp; Ẏ = v<sub>x</sub> sin ψ + v<sub>y</sub> cos ψ, &nbsp; ψ̇ = r<br>
+    m(v̇<sub>x</sub> − rv<sub>y</sub>) = F<sub>x</sub>, &nbsp; m(v̇<sub>y</sub> + rv<sub>x</sub>) = F<sub>y</sub>, &nbsp; I<sub>z</sub>ṙ = l<sub>f</sub>F<sub>yf,body</sub> − l<sub>r</sub>F<sub>yr,body</sub></div>
+    <p>The front and rear tire laws use static normal loads, slip-angle saturation and the same friction budget for lateral and longitudinal force. Steering response is subject to the angle and slew limits above.</p>
+    <p>Feedback uses noisy simulated measurements. Standard deviations are 0.02 m for X/Y, 0.001 rad for heading, 0.05 m/s for longitudinal velocity, and 0.001 rad/s for yaw rate; lateral-velocity noise is zero in this setup. Costs and constraint checks use simulated states and applied steering. Numerical resolution is checked by refining RK4 substeps within each sampled-control interval.</p>
+  </div></details>
+  <h3>Objective and eligibility</h3>
+  <div class="equation">J = RMSE(e<sub>y</sub>) / (0.25 m) + RMS(δ̇<sub>applied</sub>) / (10°/s)
+    <span class="subline">A dimensionless sum of lateral tracking error and applied steering activity, evaluated over a complete trial.</span></div>
+  <p>An eligible trial must finish, be numerically resolved, and satisfy peak |e<sub>y</sub>| ≤ 2 m, peak |β| ≤ 6°, and peak speed error ≤ 2 m/s. Input limits are enforced in the controller; clipping alone is not the failed-test definition. Failed tests consume budget, inform the local eligibility predictor, and do not become finite cost targets for the GP.</p>
+</section>
+
+<section id="method">
+  <h2>How the proposed method works</h2>
+  <p class="evidence">Proposed paper Figure 1 · architecture schematic</p>
+  <figure aria-label="Local experiments and two fleet information channels">
+    <div class="architecture">
+      <div class="actor"><p class="actor-label">Vehicle i</p><h3>One local decision and test</h3><ul><li>Receive context (speed, frequency).</li><li>Use an untried peer gain when available; otherwise use BO.</li><li>Run the closed-loop trial.</li><li>Update private history, eligibility and verified incumbents.</li></ul><p><strong>Retained locally:</strong> trajectory measurements and failed-test labels.</p></div>
+      <svg class="connector" viewBox="0 0 26 30" aria-hidden="true"><path d="M2 10H23M2 10L7 6M2 10L7 14M24 21H3M24 21L19 17M24 21L19 25" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+      <div class="actor"><p class="actor-label">Coordinator and persistent caches</p><h3>Two distinct channels</h3><div class="channel"><strong>Peer catalogue · every method</strong><p>Deliver changed locally best eligible gain/context entries, costs and provenance.</p></div><div class="channel"><strong>Cost observations · D only</strong><p>Deliver each new eligible gain/context/cost record. Clients reconstruct their shared/local cost posterior.</p></div><p>Scheduled, reliable delivery to every client.</p></div>
+      <svg class="connector" viewBox="0 0 26 30" aria-hidden="true"><path d="M2 10H23M2 10L7 6M2 10L7 14M24 21H3M24 21L19 17M24 21L19 25" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+      <div class="actor"><p class="actor-label">Other vehicles</p><h3>Generate experience online</h3><p>Each vehicle repeats the same local procedure under its own context sequence and noise.</p><p>All begin without archived cost histories. Each local physical test remains charged.</p><p>A/B/E receive peer catalogue updates; D additionally receives the eligible cost stream.</p></div>
+    </div>
+    <div class="architecture-foot">Every-round reference: finish trial t, exchange updates, then make trial t + 1 decisions. A proposal never uses another client’s unfinished trial.</div>
+    <figcaption>This is a proposed explanatory diagram, rather than a measured result. Local experiments generate both candidate controllers and observations useful for choosing future candidates.</figcaption>
+  </figure>
+  <ol class="protocol">
+    <li><strong>Observe the assigned context.</strong> The learner selects gains; it does not choose the next speed/frequency condition.</li>
+    <li><strong>Check the local peer catalogue.</strong> If an eligible peer gain for this exact context has not been tested locally, select the available record with the lowest donor cost.</li>
+    <li><strong>Otherwise propose a BO experiment.</strong> The shared/local cost posterior and the target’s local eligibility estimate rank untried gains in the current context.</li>
+    <li><strong>Pay for one rollout.</strong> A peer verification is a test, not a free adoption. There is no extra fallback BO rollout hidden inside the same trial.</li>
+    <li><strong>Update and recommend locally.</strong> A context incumbent is the eligible, locally tested gain with the lowest observed J. Continue testing until the declared budget is spent.</li>
+    <li><strong>Exchange delivered updates.</strong> Share catalogue changes and, for D, new eligible cost observations. At the next contact each receiver has the same reconstructed catalogue that full publication would provide.</li>
+  </ol>
+  <h3>What is learned?</h3>
+  <p>D learns a probabilistic mapping from gains and context to <strong>log cost</strong>. The model can represent a shared cost structure and vehicle-local deviations, both dependent on gains and context. The main homogeneous study demonstrates the value of sharing information; it does not establish the benefit of personalization across different physical vehicles.</p>
+  <div class="equation">g<sub>i</sub>(x) = g<sub>shared</sub>(x) + g<sub>local,i</sub>(x), &nbsp; x = (θ, c)<br>
+    cov[g<sub>i</sub>(x), g<sub>j</sub>(x′)] = [ρ + (1 − ρ)𝟙<sub>i=j</sub>] k(x, x′)
+    <span class="subline">The implementation averages over ρ ∈ {0, 0.25, 0.5, 0.75, 0.95, 1}, with weights updated from marginal evidence. Each component has the same marginal GP prior for an individual vehicle.</span></div>
+  <details class="technical"><summary>BO acquisition, exact inference and the centralized reference</summary><div class="body">
+    <p>The kernel is Matérn 5/2 plus a constant term on normalized gain/context coordinates. D/E use the same fixed marginal prior and acquisition multiplier β<sub>BO</sub> = 0.5. The log-cost observation-noise standard deviation is 0.05. The independent E model is the ρ = 0 case with the same single-client marginal covariance.</p>
+    <div class="equation">score<sub>i</sub>(θ, c) = μ<sub>i</sub>(θ, c) − β<sub>BO</sub>σ<sub>i</sub>(θ, c) − λ log(max[p<sub>eligible,i</sub>(θ, c), p<sub>floor</sub>])
+    <span class="subline">Minimize among untried gains in the assigned context, with λ = 1 and p<sub>floor</sub> = 10<sup>−6</sup>. Eligibility uses the target’s own outcomes. This penalty is not a safety certificate.</span></div>
+    <p>The active-input dictionary retains the exact conditional GP remainder. D is not the earlier fixed 257-feature spectral approximation. B alone retains the locally fitted 65-coefficient mean. Independent observation-space calculations check the longer-history D/E predictions to numerical precision.</p>
+    <p>A centralized calculation given the same delivered data and joint model is a reference for posterior equivalence, rather than a statistically weaker competitor. Current scalar-record exchange allows the permitted joint GP to be reconstructed. The experiment does not demonstrate that this architecture outperforms a fully pooled GP under every homogeneous setting.</p>
+  </div></details>
+</section>
+
+<section id="comparisons">
+  <h2>Comparisons that make the information question testable</h2>
+  <p>All four methods use the same paid, exact-context peer-first rule and their own arm’s catalogue. The model influences discoveries, so catalogue contents can diverge. They are not forced to test identical controllers.</p>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Method</th><th scope="col">Cost data and model</th><th scope="col">Acquisition</th><th scope="col">What it establishes</th></tr></thead><tbody>
+    <tr><th scope="row">A</th><td>Own data; adaptive local GP</td><td>β<sub>BO</sub> = 2</td><td>Practical local-model baseline, with peer gains</td></tr>
+    <tr><th scope="row">B</th><td>Own data; locally fitted mean plus adaptive GP</td><td>β<sub>BO</sub> = 2</td><td>Stronger local-model baseline, with peer gains</td></tr>
+    <tr><th scope="row">E</th><td>Own cost observations; independent GP with D’s matched marginal prior</td><td>β<sub>BO</sub> = 0.5</td><td>Control for D’s model class, prior, acquisition and peer rule</td></tr>
+    <tr><th scope="row">D</th><td>Own and delivered peer costs; shared/local GP</td><td>β<sub>BO</sub> = 0.5</td><td>Added cost information beyond the common peer-gain mechanism</td></tr>
+  </tbody></table></div>
+  <p><strong>D/A and D/B</strong> answer the practical performance question. <strong>D/E</strong> is the sharper comparison for the added cost channel. A/B also differ from D in model fitting and acquisition settings, so those comparisons alone cannot attribute the effect to sharing.</p>
+  <h3>Frozen protocol and evaluation separation</h3>
+  <ul>
+    <li>Ten programme/noise seeds, 10100–10109; nine homogeneous clients each. Programmes, candidate pool and online noise are matched between methods.</li>
+    <li>One factory test, no six-test blind phase. All failures and peer verifications consume the same local cap.</li>
+    <li>One continuation preserves the original 24 tests and every model/cache state, then saves 25/50/100 checkpoints. It reuses 8,640 paid requests and adds 27,360: 36,000 total.</li>
+    <li>Frequency exposure is balanced in three-trial blocks; speed is drawn with replacement. Contexts can repeat. The longer suffix does not change the original assignments.</li>
+    <li>The archived calibration bank selects one empirical reference per context. Four common held-out repeats evaluate recommendations and those fixed references. The evaluator runs after live decisions; these labels never guide a proposal.</li>
+  </ul>
+  <div class="note scope"><p><strong>Statistical scope.</strong> There are ten programme/noise units, not 90 independent vehicles, for uncertainty summaries. The 100-test continuation and its four held-out seeds belong to an already examined cohort. Its paired bootstrap intervals are descriptive budget-sensitivity evidence.</p></div>
+  <details class="technical"><summary>How the communication confirmation fits the chronology</summary><div class="body"><p>The fresh ten-programme 24-test contact study predeclared two-round contact as its primary operating point and every-round contact as a reference. Two-round D/A and D/B effects were positive; the matched two-round D/E interval included zero. Every-round D supplied the clearer matched sharing result and was subsequently frozen for the budget continuation. The paper should retain this distinction rather than relabel the original primary comparison after the outcomes.</p><p>The two contact schedules slowed the peer and cost channels together. Their comparison establishes an effect of reduced contact opportunities in the implemented protocol; it does not separately identify cost-model staleness and delayed controller availability.</p></div></details>
+</section>
+
+<section id="metric">
+  <h2>What the success rate actually measures</h2>
+  <p>For each client and scored context, select the incumbent using <strong>only its eligible paid local tests</strong>. The held-out evaluator then checks whether the recommendation is eligible in all four repeats and its mean cost satisfies:</p>
+  <div class="equation">J<sub>validation</sub>(θ̂<sub>i,B</sub>(c), c) ≤ 1.05 · J<sub>validation</sub>(θ<sub>reference</sub>(c), c)</div>
+  <p>Average these context indicators within a client, then equally across clients and programmes. Missing and ineligible recommendations count as failures. “Reference” means a calibration-selected gain from the declared 1,292-point pool; it is not a certified global optimum.</p>
+  <div class="table-wrap"><table><thead><tr><th scope="col">View</th><th scope="col">Contexts scored</th><th scope="col">Use in the argument</th></tr></thead><tbody>
+    <tr><th scope="row">Fixed original contexts</th><td>Each client’s distinct contexts from its first 24 assignments</td><td>Primary budget curve: the same task denominator at every checkpoint</td></tr>
+    <tr><th scope="row">Encountered by budget</th><td>Distinct contexts seen by the current checkpoint</td><td>Operational coverage as experience grows; denominator can change</td></tr>
+    <tr><th scope="row">All 18 contexts</th><td>Full grid, including unvisited contexts</td><td>Envelope coverage; unvisited contexts remain failures</td></tr>
+  </tbody></table></div>
+  <p>A 79% context-success rate is not a claim that 79% of vehicles have completed near-optimal commissioning. A vehicle can succeed in many contexts and still lack a near-reference controller in others. The result tables below use fixed original contexts unless explicitly stated otherwise.</p>
+</section>
+
+<section id="results">
+  <h2>Results: tuning quality and information value</h2>
+  <h3>Does shared cost information add value beyond peer gains?</h3>
+  <p>The proposed D method leads A/B/E on the aggregate success metric at every saved budget. At 100 tests, D beats A and B in all ten programmes. Its matched D/E advantage is +@@DELTA100@@ pp, positive in eight programmes; two favor E.</p>
+  @@BUDGET_TABLE@@
+  <p class="caption">All budgets include initialization. The original 24 decisions are retained exactly. These percentages use the fixed original context sets.</p>
+  <p class="evidence">Proposed paper Figure 2 · main tuning and matched-information result</p>
+  <figure class="full-figure">@@BUDGET_FIGURE@@<figcaption><strong>Budget curves and added-information effects.</strong> Curves use archived per-round recommendations; intermediate-round curves are retrospective diagnostics. Shading on the right is a descriptive 95% bootstrap interval over ten programme-level paired effects at the saved checkpoints. A/B are practical comparisons; E is the matched model/prior/acquisition control.</figcaption></figure>
+  @@EFFECT_TABLE@@
+  <h3>Does a larger local budget remove the benefit?</h3>
+  <p>D improves from 40.11% at 24 tests to @@D100@@ at 100. It still gains <strong>@@GAIN50_100@@ pp from 50 to 100</strong>, positive in all ten programmes. The tested horizon does not show saturation. D at 50 already exceeds A at 100.</p>
+  <p>E also improves strongly. D/E narrows from +18.79 pp at 24 to +8.26 pp at 50 and +@@DELTA100@@ pp at 100. This supports finite-budget efficiency and quality gains while acknowledging the effectiveness of additional local experimentation.</p>
+  <h3>How good are the controllers, and in which conditions?</h3>
+  <p>At 100, D succeeds in <strong>@@GAP10@@ of contexts within 10%</strong> of the reference and <strong>@@GAP20@@ within 20%</strong>. These are secondary diagnostics; the declared 5% criterion remains primary.</p>
+  <p class="evidence">Proposed paper Figure 3 · quality, context dependence and physical tradeoff</p>
+  <figure class="full-figure">@@QUALITY_FIGURE@@<figcaption><strong>Quality is more than one threshold.</strong> Left: weighted success versus the permitted cost gap; missing/ineligible cases remain failures. Middle: frequency-unit mean success at the fixed 5% criterion. Right: factory-to-D physical comparison on 840 common eligible client/context pairs; the factory value is 100% for each quantity. More steering activity is part of the tracking improvement and is charged in J.</figcaption></figure>
+  @@FREQUENCY_TABLE@@
+  <p>The low-frequency result changes substantially with budget: D goes from 0% at 0.1 Hz with 24 tests to 62.59% with 100. A leads at 0.3 Hz, and D/E are effectively tied at 0.6 Hz. The aggregate D benefit is condition dependent, with its remaining D/E lead concentrated at 0.1 Hz.</p>
+  @@QUALITY_TABLE@@
+  <p>D’s high final eligibility coexists with failed exploratory tests. At 100 it has a near-reference gain for every original context in only 2/90 client runs, and no method reaches that target for every one of the full 18 contexts in any client run. The result is substantial tuning progress, not full-envelope near-optimal commissioning or guaranteed safe exploration.</p>
+  <details class="technical"><summary>Paired cost and physical-performance comparisons</summary><div class="body">
+    <p>On the <strong>same 47 client policies eligible at both 24 and 100</strong>, D’s mean J falls from @@COST24@@ to @@COST100@@: @@COST_CHANGE@@. This is a within-D budget effect, not the D/E method advantage.</p>
+    @@PAIRED_COST_TABLE@@
+    <p class="caption">At 100 tests, mean costs are compared only on policies complete and eligible for both methods, with identical fixed context sets. The modest paired cost differences should be reported alongside the larger differences in crossing the strict 5% target.</p>
+    @@PHYSICAL_TABLE@@
+    <p class="caption">The factory comparison excludes initially or finally ineligible cases. It uses 840 common eligible client/context pairs, rather than the 47 complete-policy units in the budget comparison. These conditional denominators must remain visible.</p>
+  </div></details>
+  <h3>Is the benefit consistent with better discovery?</h3>
+  <p>The evaluator can retrospectively ask whether any gain tested by that budget would have succeeded locally or anywhere within the same method’s fleet. Those oracle diagnostics are never available to the online planner.</p>
+  @@DISCOVERY_TABLE@@
+  <p>D’s fleet-discovery rate exceeds E’s by 8.80 pp, while both have relatively small gaps between local-ever success and the selected recommendation. This is consistent with a search benefit from added cost information. It is not a separate intervention that identifies every causal step in discovery and verification.</p>
+  <p class="caption">D/E have similar query allocation at 100: about 503/500 peer verifications and 388/391 BO requests per 900-request fleet programme, plus nine factory tests. D is not given extra paid tests or a different peer-verification rule.</p>
+</section>
+
+<section id="communication">
+  <h2>Communication: preserve information before reducing contact</h2>
+  <p>The implemented peer channel sends only entries that changed since the previous contact. Persistent sender, coordinator and recipient caches reconstruct the complete current catalogue. The archived equivalence gate verifies identical decisions and catalogue contents. Lossless representation changes are therefore distinct from changes in information availability.</p>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Channel</th><th scope="col">What is sent</th><th scope="col">When</th></tr></thead><tbody>
+    <tr><th scope="row">Peer catalogue · all methods</th><td>24-byte record: client, trial, public gain/context input ID, source mode, float64 cost</td><td>New context incumbent or changed incumbent only</td></tr>
+    <tr><th scope="row">Eligible costs · D</th><td>20-byte record: client, trial, public input ID, float64 cost</td><td>Each newly eligible observation once, including non-incumbents</td></tr>
+    <tr><th scope="row">Packet accounting</th><td>16-byte headers; empty packets and delivery to every recipient are charged</td><td>Scheduled reliable contacts; application bytes, not IP/TLS traffic</td></tr>
+  </tbody></table></div>
+  <p class="evidence">Proposed paper Figure 4 · the quality–contact tradeoff after lossless updates</p>
+  <figure class="full-figure">@@COMM_FIGURE@@<figcaption><strong>Communication evidence uses the separate matched 24-test contact study.</strong> Both remote channels change schedules together. Traffic is the mean per fleet/method, available before the final paid decision; the unused final publication is excluded. This figure does not claim a measured 100-test contact-frequency effect.</figcaption></figure>
+  @@COMM_TABLE@@
+  <p>Two-round contact reduces D’s used application bytes by 12.69% and packet deliveries by 52.17%, while success falls by 12.32 pp. This supports the relevance of timely delivered information under this protocol. It does not separate delayed cost information from delayed peer gains.</p>
+  <p>D also has a communication premium. At 100 tests, mean used traffic is 321.28 decimal kB per D fleet versus E’s 139.66 kB. There is no modeled packet loss, real latency or bandwidth bottleneck. The supported result concerns exact compact exchange and contact sensitivity, rather than network optimality.</p>
+</section>
+
+<section id="figures">
+  <h2>How to turn this into a manuscript</h2>
+  <p>The argument should follow the scientific questions rather than recount every development experiment. Earlier kernel, gain-domain and bonus studies establish the frozen design; the main narrative should foreground the final method and the matched evidence.</p>
+  <div class="table-wrap fig-plan"><table><thead><tr><th scope="col">Paper element</th><th scope="col">Question and figure content</th><th scope="col">Evidence and status</th></tr></thead><tbody>
+    <tr><th scope="row">Figure 1<br>Setting and method</th><td>What is local, what is learned, what crosses each channel, and when does it become available?</td><td>Architecture schematic shown above. Final visual design remains to agree; it is not an experimental result.</td></tr>
+    <tr><th scope="row">Figure 2<br>Main result</th><td>Budget curves A/B/D/E and programme-level D advantages. Does cost information help beyond peer gains?</td><td>Rendered from archived recommendations and effect tables. Use fixed context denominators and show matched E explicitly.</td></tr>
+    <tr><th scope="row">Figure 3<br>Controller quality</th><td>Reference-relative cost distribution, frequency effects, and tracking/steering tradeoff.</td><td>Rendered from existing held-out evaluations. Keep failure/coverage and conditional physical denominators visible. A table may carry the detailed physical numbers.</td></tr>
+    <tr><th scope="row">Figure 4<br>Communication</th><td>Decision-preserving updates and the measured contact-frequency tradeoff.</td><td>Rendered from the ten-programme 24-test contact study. Keep this budget and the coupled channel schedules explicit.</td></tr>
+    <tr><th scope="row">Supporting table or appendix</th><td>Discovery versus local verification, hyperparameters, numerical parity and evaluation provenance.</td><td>Available from saved traces and read-only audits. These diagnostics support the mechanism interpretation.</td></tr>
+  </tbody></table></div>
+  <p><strong>Proposed section sequence:</strong> introduction and research question; control problem and information access; shared/local BO with paid peer verification; evaluation protocol; tuning and communication results; discussion and limitations.</p>
+  <p>The three proposed contributions are a control-specific online tuning formulation, a precisely specified and verified shared-cost/peer-verification implementation, and matched evidence for the added value and communication cost of fleet cost information. A claim of a new general BO algorithm would require stronger methodological positioning and appropriate published-method comparisons.</p>
+  <p>For the abstract, a useful headline is the matched D/E effect and the quality reached at a declared budget. The conditional 50.4% within-D cost reduction should not be presented as a 50.4% advantage over another method.</p>
+</section>
+
+<section id="discussion">
+  <h2>Points to settle with colleagues</h2>
+  <div class="decision-grid">
+    <div class="decision"><h3>Information access and title</h3><p>Is sharing scalar BO observations an acceptable part of the intended problem? If so, use collaborative/fleet-informed wording and disclose the channel. A requirement to keep BO observations local would change the method.</p></div>
+    <div class="decision"><h3>Central scientific contribution</h3><p>Agree that the primary question is the value of cost information beyond a controller catalogue. Position A/B as practical comparisons and E as the matched information control.</p></div>
+    <div class="decision"><h3>Scope of the main claim</h3><p>Keep the current claim on the homogeneous fleet, with episodic context exposure and finite budgets. Local GP terms permit deviations mathematically; their value across heterogeneous physical vehicles remains outside this evidence.</p></div>
+    <div class="decision"><h3>Role of communication</h3><p>Treat exact compact exchange and contact sensitivity as supporting results. A claim about lossy, asynchronous or constrained-network operation needs different evidence.</p></div>
+    <div class="decision"><h3>Evidence at the larger budget</h3><p>Present 25/50/100 as a matched continuation of an examined cohort. A fresh locked confirmation is an option if independently confirmed 100-test performance becomes central to the submission claim.</p></div>
+    <div class="decision"><h3>Writing and any remaining experiments</h3><p>Use the agreed claim and figure map to drive the draft. Reserve additional experiments for a specific unsupported claim exposed during writing, rather than further broad method tuning.</p></div>
+  </div>
+</section>
+
+<section id="sources" class="sources">
+  <h2>Sources, positioning and provenance</h2>
+  <p>Selected primary references delimit the framing; this is not a claim to the first federated or contextual BO method, or an experimental comparison against every published algorithm.</p>
+  <ol class="refs">
+    <li><a href="https://proceedings.neurips.cc/paper/2020/file/6dfe08eda761bd321f8a9b239f6f4ec3-Paper.pdf">Dai, Low and Jaillet — Federated Bayesian Optimization via Thompson Sampling, NeurIPS 2020.</a> FTS communicates surrogate-related information while retaining BO input–output observations locally. That information-access assumption differs from the implemented scalar-record cost channel.</li>
+    <li><a href="https://arxiv.org/html/2604.18912v1">Chang et al. — Collaborative Contextual Bayesian Optimization, 2026 preprint.</a> Collaborative contextual optimization already has direct precedent. The inspected formulation lets clients choose contexts and designs; our schedule supplies the context. This is a setting distinction, not proof of algorithmic novelty.</li>
+    <li><a href="https://arxiv.org/abs/2611.15707">Gräfe et al. — Efficient Knowledge Transfer in Federated Bayesian Optimization through Neural Network Surrogates, 2026.</a> Shared feature learning with agent-specific probabilistic heads is another relevant personalized-surrogate reference.</li>
+  </ol>
+  <p><strong>Frozen result source:</strong> <a href="https://github.com/j-cap/2026_FBO_LQI/commit/@@SOURCE_COMMIT@@"><code>@@SOURCE_COMMIT@@</code></a>. <strong>Independent consolidation:</strong> <a href="https://github.com/j-cap/2026_FBO_LQI/blob/93c9f301e396704d490645d784395df8cf55cf6e/docs/analysis/budget_continuation/report.md">budget continuation report</a> and <a href="https://github.com/j-cap/2026_FBO_LQI/blob/93c9f301e396704d490645d784395df8cf55cf6e/docs/analysis/lossless_catalogue/report.md">lossless contact-study report</a>.</p>
+  <p class="checks">The independent audit validates 36,000 request records, 13 tables, 23,664 held-out rows and 60 longer-history GP predictions; the maximum checked mean error is about @@GP_ERROR@@. The experiment collection separately records its full continuation replay. This discussion document only reads archived tables and creates figures; it runs no new vehicle rollout or hyperparameter optimization.</p>
+  <details class="technical"><summary>Reproducibility and exact input tables</summary><div class="body">
+    <p>Build from the repository root:</p><pre><code>python code/scripts/build_tracking_discussion.py</code></pre>
+    <p>Study signature: <code>@@SIGNATURE@@</code>. The document includes a machine-readable SHA-256 input index. Its tables and plots are derived from the following frozen inputs:</p>
+    <ul class="source-list">@@SOURCE_INDEX@@</ul>
+  </div></details>
+</section>
+</main>
+</div>
+<footer>Discussion draft · 30 November 2026 · Working title and manuscript structure are proposals. Numerical figures use archived results; scope and conditional denominators are retained throughout.</footer>
+<script id="data-provenance" type="application/json">@@PROVENANCE@@</script>
+<script>
+(function(){
+  const details=Array.from(document.querySelectorAll('details.technical'));
+  const expand=document.getElementById('expand-details');
+  expand.addEventListener('click',()=>{
+    const open=expand.getAttribute('aria-pressed')!=='true';
+    details.forEach(item=>item.open=open);
+    expand.setAttribute('aria-pressed',String(open));
+    expand.textContent=open?'Collapse technical details':'Expand technical details';
+  });
+  document.getElementById('print-document').addEventListener('click',()=>window.print());
+  let restore=[];
+  window.addEventListener('beforeprint',()=>{restore=details.map(x=>x.open);details.forEach(x=>x.open=true);});
+  window.addEventListener('afterprint',()=>{details.forEach((x,i)=>x.open=restore[i]??false);});
+  const links=Array.from(document.querySelectorAll('.toc a'));
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries){if(entry.isIntersecting){links.forEach(a=>{
+        if(a.getAttribute('href')==='#'+entry.target.id){a.setAttribute('aria-current','location');}
+        else{a.removeAttribute('aria-current');}
+      });}}
+    },{rootMargin:'-10% 0px -65% 0px'});
+    document.querySelectorAll('main section[id]').forEach(section=>observer.observe(section));
+  }
+})();
+</script>
+</body>
+</html>
