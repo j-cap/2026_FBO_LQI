@@ -3,7 +3,17 @@
 Research repository for online fleet-assisted calibration of trajectory-tracking
 controller gains. Earlier LQI experiments remain archived.
 
-Latest completed experiment: [matched dense-gain online A/B/D/E analysis](docs/analysis/dense_gain/report.md).
+Current experiment: [continuous driving with frozen learned catalogues](docs/tracking_continuous_driving.md).
+All A/B/D/E catalogues use beta=0.5. The offline runner compares seven deployment
+policies on uninterrupted road-like references, with paired noise, parallel
+cases, atomic resume and self-contained reports. Start with
+`python code/scripts/tracking_continuous_driving.py preflight`.
+
+Latest completed analysis: [matched A/B exploration sensitivity](docs/analysis/ab_small_bonus/report.md).
+Beta=0.5 is the common setting for subsequent experiments; archived beta=2
+A/B results remain a sensitivity reference.
+
+Earlier completed experiment: [matched dense-gain online A/B/D/E analysis](docs/analysis/dense_gain/report.md).
 D achieves 29.07% encountered-context success versus A/B/E's 20.76/21.81/20.91%,
 with 61 failed tests and 14 complete eligible policies. It loses to A/E in
 one seed and retains a low-frequency discovery gap. All 2,592 paid decisions,

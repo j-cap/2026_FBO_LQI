@@ -1,0 +1,64 @@
+{
+  "tag": "tracking_continuous_driving_v1",
+  "sources": {
+    "ab": {
+      "tag": "tracking_ab_small_bonus_v1",
+      "manifest_sha256": "b8bc1d3d1d87b699934f5be6f788d54491906ef307579b3ff8dee39c8c252327",
+      "signature": "94ed6fa8874689c872861e627e3ef83bd7ab09f0ca9e22ed05c2477a1326ce51",
+      "run_sha256": {
+        "10100": "03d655ce261812704b1ff0f220c3eec873b53bd6136c6fd6c5f51af32404544c",
+        "10101": "9354eaba88f3a7953b1cdabe4435a7bf8f455cca82f10776b047ac06b8dad549",
+        "10102": "7e6f2e0089a2dc4fb10f4f219e5936565acae5efcf37f27270945b2ab6dd9d6c",
+        "10103": "9e9ec13981bfffede2ffe7ffecf5d2826fa16162ed44761e8ccd45b268214d57",
+        "10104": "32480cbdc6d553463699337c3bee134d8524c102ad77eec6d9092ab89fc8f0e7",
+        "10105": "24cbc423ad14066cd7e3f531b8e19270089b3fa4582eb2cfcf8d68ddab9a7720",
+        "10106": "205a992fe910367664e32839308d5606e85ac4dbf5b31ad6f6a4307e9b587740",
+        "10107": "dc96967545569a603867dedc710bf69f68533b469fb0861f5d9f22862bbfc65e",
+        "10108": "91faa32a888594975f56b6679e8991b5af091f117aa80b446c8c494411771b37",
+        "10109": "40cc401b97d4e2201207f5717273acb46df8eeb625c4c0a470b4d671709ac4c1"
+      }
+    },
+    "de": {
+      "tag": "tracking_budget_extension_v1",
+      "manifest_sha256": "08fb745ccdc59b9d97a5ba93547a1767f1809f9ac066903d54ec34f19a1ae493",
+      "signature": "457fc3f0f5aeac5a2ba6c0834f527dfc56543bee5c2eb3e6b42465e9bc5a8cff",
+      "run_sha256": {
+        "10100": "68fd72ab70c6c798df7e5a995c4fc6f10a174d9c4ff32fdef05335c675b9313a",
+        "10101": "5c0b1df9e73088fafb67db2b8d9550343b4139c05f777dd679629f67adba9ec8",
+        "10102": "a96668a247ca988af12bd6b82789dd940cc7b443ff7343c9351ce857aeb45a55",
+        "10103": "d4b6df7c24dc0a57773b733a28467765737f157a9726b27d7422bd7ef99e8f98",
+        "10104": "e04f8140eb06ba2e77c4532c2df4b67e94e57ff3f06331cc6649bad62b0e48d5",
+        "10105": "0a084a90462c24cfb236bf11765fdc1cffab8a2acadc5f73512efc1f5bab9749",
+        "10106": "bda8d7ee30c845c2b54908995ee8c01cd16e57746e4dba99dcef2e1e96038ed8",
+        "10107": "f161a9703c1f63af35593e7045ca5a4d07cb5095ec846d4b253704d01a2e392b",
+        "10108": "464f30ade3883dbc48feaefec59b19bb287fd35669326ab6989d540a524fd938",
+        "10109": "ba8bbae48377879d150704359b0fc3c9b892be05d14a6f112356c99eed7d5b19"
+      }
+    }
+  },
+  "catalogue_queries": 100,
+  "duration_s": 180.0,
+  "preview_s": 5.0,
+  "context_update_s": 0.5,
+  "gain_tau_s": 0.5,
+  "low_demand_rms_m_s2": 0.1,
+  "initial_frequency_hz": 0.1,
+  "fixed_context": "s24_f0.3",
+  "routes": [
+    "road_bends",
+    "road_lane_changes"
+  ],
+  "noise_repeats": 2,
+  "noise_namespace": "fedbo-continuous-driving-v1-fresh",
+  "development_seed": 10100,
+  "development_client": 0,
+  "transition_half_window_s": 2.5,
+  "bootstrap_seed": 27413,
+  "bootstrap_repeats": 20000,
+  "planned_limits": {
+    "minimum_speed_m_s": 20.0,
+    "maximum_speed_m_s": 30.0,
+    "maximum_acceleration_m_s2": 0.5,
+    "maximum_lateral_acceleration_m_s2": 2.5
+  }
+}
