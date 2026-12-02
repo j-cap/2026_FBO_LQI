@@ -3,13 +3,16 @@
 Research repository for online fleet-assisted calibration of trajectory-tracking
 controller gains. Earlier LQI experiments remain archived.
 
-Current experiment: [continuous driving with frozen learned catalogues](docs/tracking_continuous_driving.md).
-All A/B/D/E catalogues use beta=0.5. The offline runner compares seven deployment
-policies on uninterrupted road-like references, with paired noise, parallel
-cases, atomic resume and self-contained reports. Start with
-`python code/scripts/tracking_continuous_driving.py preflight`.
+Latest deployment analysis: [continuous driving with frozen learned catalogues](docs/analysis/continuous_driving/report.md).
+All 2,520 drives complete and pass numerical resolution checks. D has no resolved
+cost advantage over E and has higher paired cost than A on these routes.
+Scheduling improves coverage relative to the selected fixed learned B/D gains
+on bends, but raises their lane-change cost. All catalogues use beta=0.5.
+Reproduce the read-only audit with
+`python code/scripts/analyze_tracking_continuous_driving.py`.
+The [offline run protocol](docs/tracking_continuous_driving.md) remains frozen.
 
-Latest completed analysis: [matched A/B exploration sensitivity](docs/analysis/ab_small_bonus/report.md).
+Previous completed analysis: [matched A/B exploration sensitivity](docs/analysis/ab_small_bonus/report.md).
 Beta=0.5 is the common setting for subsequent experiments; archived beta=2
 A/B results remain a sensitivity reference.
 

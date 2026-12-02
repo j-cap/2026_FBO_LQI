@@ -1,0 +1,44 @@
+{
+  "signature": "5965ed4e57adba7ec76dfae994bdfb6124c9bcd48856d5c048225123d5118d4c",
+  "result_commit": "f8b63ba1bb206650a9126884c7d8b5ccf1b29a2b",
+  "source_files": 24,
+  "implementation_files": 7,
+  "output_files": 380,
+  "paid_catalogue_corners": 6480,
+  "paid_queries_reconstructed": 36000,
+  "cases": 360,
+  "outcomes": 2520,
+  "boundary_windows": 37800,
+  "source_runtime": {
+    "python": "3.11.16",
+    "numpy": "2.3.2",
+    "scipy": "1.16.1",
+    "platform": "Windows-10-10.0.26100-SP0"
+  },
+  "audit_runtime": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "exact_regenerated_noise_hashes": 355,
+  "platform_noise_hash_mismatches": [
+    "10102_00_road_lane_changes_0",
+    "10104_01_road_lane_changes_0",
+    "10104_08_road_lane_changes_0",
+    "10105_07_road_bends_0",
+    "10107_06_road_bends_1"
+  ],
+  "all_complete": true,
+  "all_integration_resolved": true,
+  "maximum_integration_error_ratio": 0.9961018665119311,
+  "steering_clip_count": 0,
+  "representative_trajectories_checked": 14,
+  "exact_saved_case_diagnostics": 37,
+  "maximum_replay_metric_error": 2.9687363678476686e-12,
+  "maximum_recorded_state_residual": 1.1368683772161603e-13,
+  "experiment_results_modified": false,
+  "saved_tables_reconstructed": 8,
+  "analysis_script_sha256": "321a1e97fa6ffa077d82a3698ff050f990c261d3e0d27f5410c78f5b3680f1c1",
+  "noise_hash_note": "355/360 noise hashes reproduce byte for byte in the audit runtime. The optional saved-case checks reproduce all seven physical outcomes for each nonidentical hash; the original Windows data and hashes remain unchanged."
+}
