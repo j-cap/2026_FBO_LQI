@@ -3,6 +3,14 @@
 Research repository for online fleet-assisted calibration of trajectory-tracking
 controller gains. Earlier LQI experiments remain archived.
 
+Prepared next experiment: [matched continuation to 200 tests](docs/tracking_budget_200.md).
+Reuse the exact A/B beta=0.5 and D/E 100-test states, then add tests 101–200
+with checkpoints at 125/150/200. Run
+`python code/scripts/tracking_budget_200.py run --workers 3`.
+Completed rounds and held-out batches resume automatically; all four methods
+keep beta=0.5. The report separates near-reference success from actual cost,
+tracking and steering-rate improvements. The full continuation is not yet run.
+
 Latest continuous-deployment component analysis: [steering-rate activity](docs/analysis/continuous_activity/report.md).
 D's average steering-rate RMS is 15.17% lower than matched E over all 360
 completed driving pairs, with observed mean tracking RMSE 16.62 versus 16.78 cm.

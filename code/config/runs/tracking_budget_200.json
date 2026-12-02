@@ -1,0 +1,20 @@
+{
+  "tag": "tracking_budget_200_v1",
+  "source_ab_tag": "tracking_ab_small_bonus_v1",
+  "source_ab_signature": "94ed6fa8874689c872861e627e3ef83bd7ab09f0ca9e22ed05c2477a1326ce51",
+  "source_ab_manifest_sha256": "b8bc1d3d1d87b699934f5be6f788d54491906ef307579b3ff8dee39c8c252327",
+  "source_de_tag": "tracking_budget_extension_v1",
+  "source_de_signature": "457fc3f0f5aeac5a2ba6c0834f527dfc56543bee5c2eb3e6b42465e9bc5a8cff",
+  "source_de_manifest_sha256": "08fb745ccdc59b9d97a5ba93547a1767f1809f9ac066903d54ec34f19a1ae493",
+  "queries_per_client": 200,
+  "prefix_queries": 100,
+  "cost_bonus": 0.5,
+  "checkpoints": [24, 50, 100, 125, 150, 200],
+  "validation_batch_size": 128,
+  "bootstrap_seed": 20432,
+  "bootstrap_repeats": 20000,
+  "bootstrap_confidence": 0.95,
+  "quality_targets_percent": [80, 90],
+  "smoke_seed": 10100,
+  "smoke_queries": 102
+}
