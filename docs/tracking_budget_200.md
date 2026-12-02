@@ -59,6 +59,32 @@ Check progress in a second terminal:
 python code/scripts/tracking_budget_200.py status
 ```
 
+### If final verification appears stuck
+
+If every seed is at 200/200 and all held-out batches have finished, a last
+message of `Exact 100-test prefix replay: 10/10` precedes the final
+continuation replay. The original helper prints progress only every twelve
+programmes, so its ten-programme replay can remain silent until completion.
+It also computes many unused full-grid GP predictions.
+
+After stopping that command and waiting for its workers to exit, finish the
+saved study with:
+
+```powershell
+python code/scripts/finish_tracking_budget_200.py --workers 1
+```
+
+This command launches no controller simulation and no hyperparameter
+optimization. It leaves frozen files/configuration unchanged, uses the
+exact posterior on the scheduled context, reuses duplicate predictions,
+prints progress every ten replayed rounds, and caches a verified proof per
+programme. It still checks every choice and packet. A cached proof is reused
+only for matching run, study and recovery-code hashes. More workers are
+supported when memory permits. The first run verifies every programme;
+subsequent runs reuse completed proofs. Completion still produces the native
+report, `verification.json` and `completion.json`, and `status` then reports
+`Report verified: True`.
+
 **Stop and resume:** press Ctrl+C, wait for the command and its worker
 processes to stop, then repeat the same `run` command. You may change
 `--workers` when resuming. Each completed round is saved atomically; an
@@ -85,6 +111,11 @@ results cannot be collected as the full study.
 ## What to inspect
 
 Main output: **`code/results/tracking_budget_200_v1/report.html`**.
+
+The large context-level outcome table may be committed as
+`context_outcomes.csv.gz`. It is losslessly compressed; pandas can read it
+directly with `pd.read_csv`. The report/recovery commands regenerate the
+ordinary CSV locally.
 
 | File | Question |
 |---|---|
@@ -129,6 +160,10 @@ git push origin HEAD
 `collect` refuses partial or smoke runs; it does not simulate missing rows or
 complete unfinished tuning. Its replay uses logged fits rather than rerunning
 hyperparameter optimization. It stages only this experiment's output folder.
+It repeats the original expensive replay. After `run` or the recovery command
+has already produced `Report verified: True`, the verified outputs can instead
+be staged directly with `git add -f -- code/results/tracking_budget_200_v1`,
+followed by the status/commit/push commands above.
 
 Implementation checks:
 
