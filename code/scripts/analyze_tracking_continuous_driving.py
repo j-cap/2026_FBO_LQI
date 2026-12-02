@@ -232,6 +232,39 @@ def components(frame):
     return pd.DataFrame(rows)
 
 
+def failure_exclusion_sensitivity(frame, manifest):
+    """Post-hoc sensitivity with identical case removal for all seven modes."""
+    failed = frame[(frame['mode'] == 'D_scheduled') & ~frame.eligible]
+    assert len(failed) == 2 and len(failed[['seed', 'client']].drop_duplicates()) == 1
+    cases = set(failed['case'])
+    seed, client = failed[['seed', 'client']].iloc[0]
+    scenarios = {
+        'original': frame,
+        'exclude_two_failed_drives': frame[~frame['case'].isin(cases)],
+        'exclude_entire_catalogue': frame[~((frame.seed == seed) & (frame.client == client))],
+    }
+    effects, tracking = [], []
+    for name, data in scenarios.items():
+        pairs, _ = comparisons(data, manifest)
+        pairs = pairs[(pairs.candidate == 'D_scheduled') & pairs.reference.isin(['A_scheduled', 'B_scheduled', 'E_scheduled'])]
+        effects.append(pairs.assign(scenario=name, retained_paired_cases=data['case'].nunique()))
+        d = data[data['mode'] == 'D_scheduled'].set_index('case')
+        for baseline in ['A_scheduled', 'B_scheduled', 'E_scheduled']:
+            b = data[data['mode'] == baseline].set_index('case')
+            common = d.eligible & b.eligible
+            x, y = d.loc[common], b.loc[common]
+            tracking.append(dict(scenario=name, baseline=baseline, common_eligible_cases=len(x),
+                D_rmse_y=x.rmse_y.mean(), baseline_rmse_y=y.rmse_y.mean(),
+                D_rms_rate_deg_s=x.rms_rate_deg_s.mean(), baseline_rms_rate_deg_s=y.rms_rate_deg_s.mean(),
+                D_J=x.J.mean(), baseline_J=y.J.mean(), D_all_completed_J=d.J.mean()))
+    effects = pd.concat(effects, ignore_index=True)
+    original_rows = effects[effects.scenario == 'original'].set_index('reference').sort_index()
+    without_failures = effects[effects.scenario == 'exclude_two_failed_drives'].set_index('reference').sort_index()
+    for column in ('common_eligible_cases', 'relative_J_percent', 'J_ci_low', 'J_ci_high'):
+        close(original_rows[column], without_failures[column], 'failure exclusion already built into paired cost')
+    return effects, pd.DataFrame(tracking)
+
+
 def trace_audit(manifest, catalogues, refs, contexts, results):
     rows = []
     for result in results:
@@ -389,10 +422,12 @@ def main():
         a, b = comparisons(data, manifest, 1000+i)
         route_pairs.append(a.assign(route=route)); route_units.append(b.assign(route=route))
     failures = frame[(~frame.eligible) & frame['mode'].str.endswith('_scheduled')]
+    sensitivity, sensitivity_tracking = failure_exclusion_sensitivity(frame, manifest)
     for name, data in [('verified_summary', verified_summary), ('verified_pairs', pairs), ('verified_programme_units', paired_units),
                        ('route_pairs', pd.concat(route_pairs)), ('route_programme_units', pd.concat(route_units)),
                        ('scheduled_failures', failures), ('representative_trace_checks', traces),
-                       ('cost_components', components(frame))]:
+                       ('cost_components', components(frame)), ('failure_exclusion_sensitivity', sensitivity),
+                       ('failure_exclusion_tracking', sensitivity_tracking)]:
         data.to_csv(OUT/(name+'.csv'), index=False)
     cached = OUT/'replay_checks.json'
     if args.replay_checks:
@@ -425,6 +460,7 @@ def main():
         maximum_recorded_state_residual=float(traces.maximum_state_residual.max()),
         experiment_results_modified=False,
         saved_tables_reconstructed=8, analysis_script_sha256=original.digest(Path(__file__)),
+        posthoc_failure_exclusion_scenarios=3,
         noise_hash_note=f'{checks["exact_regenerated_noise_hashes"]}/360 noise hashes reproduce byte for byte in the audit runtime. '
             'The optional saved-case checks reproduce all seven physical outcomes for each nonidentical hash; the original Windows data and hashes remain unchanged.')
     for name, expected in original.read(SOURCE/'verification.json')['files'].items():

@@ -74,6 +74,54 @@ A has the lowest observed combined mean cost among the scheduled methods and
 no failed deployments in this cohort. The paired D/A result supports an A
 advantage here; it does not establish universal superiority across other tasks.
 
+### Sensitivity to D's one failed catalogue
+
+Removing D's two failed bend drives leaves the original paired cost comparisons
+unchanged: those comparisons already require eligibility for both methods.
+The failed drives remain counted in the primary constraint-failure results.
+
+As a second post-hoc check, remove the entire programme-10105/client-0 catalogue:
+both routes and both noise repeats, or four paired cases. Apply each exclusion
+to all seven methods to preserve matching. The ten programme units remain.
+
+| D cost change versus | Original paired result | Exclude two failed drives | Exclude all four drives from the catalogue |
+|---|---:|---:|---:|
+| A scheduled | +15.18% | +15.18% | +15.29% |
+| B scheduled | +1.66% | +1.66% | +1.84% |
+| E scheduled | −1.02% | −1.02% | −1.03% |
+
+After the full-catalogue exclusion, D/A has interval [+4.16%, +27.47%],
+D/B [−14.84%, +21.28%], and D/E [−14.45%, +13.58%]. The conclusions are
+unchanged. The common eligible case counts are 356 for D/A and D/E, and 354
+for D/B. Removing the two failed drives alone changes D's all-completed mean J
+from 0.83898 to 0.82526, a 1.64% reduction, but does not change its paired
+eligibility-conditioned cost effect.
+
+On the same 358 eligible D/A cases, mean tracking RMSE is 0.163 m for D and
+0.126 m for A; mean steering-rate RMS is 1.74 versus 2.28 deg/s. The tradeoff
+persists after removing the whole catalogue. The underperformance against A
+therefore extends beyond the one failed catalogue.
+
+The expectation that a better controller should perform better on a matched
+closed-loop task is reasonable. The tuning evaluations were already closed
+loop. Their strongest D advantage was the fraction of sinusoidal contexts
+within 5% of the empirical optimum, rather than a large uniform reduction in
+tracking error. At 100 tests, D's earlier mean-J improvement over A was only
+1.90% on 84 common complete eligible policies. Its 79.13% versus A's 67.37%
+context-success rate does not mean a 12% improvement in tracking accuracy.
+
+Also, J trades tracking RMSE against steering-rate RMS. Lower J alone need not
+mean lower tracking error. The continuous experiment then changes the reference
+family, carries the state between maneuvers and interpolates/filters the learned
+constant gains into a time-varying controller. It consequently tests the entire
+catalogue-to-driving deployment rule, as well as the quality of its entries.
+The appropriate diagnostic separates measured constant-gain quality on matched
+maneuvers from the effect of this deployment rule; deleting the failed catalogue
+does not isolate that distinction.
+
+Reproducible rows are in `failure_exclusion_sensitivity.csv` and
+`failure_exclusion_tracking.csv`; the default analysis command regenerates both.
+
 ## Why the route split matters
 
 ![All completed-case costs and constraint failures](route_tradeoff.png)

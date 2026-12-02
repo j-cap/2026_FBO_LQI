@@ -139,6 +139,80 @@ and losses against E.</p>
 methods and no failed deployments in this cohort. The paired D/A result
 supports an A advantage here; it does not establish universal
 superiority across other tasks.</p>
+<h3 id="sensitivity-to-ds-one-failed-catalogue">Sensitivity to D's one
+failed catalogue</h3>
+<p>Removing D's two failed bend drives leaves the original paired cost
+comparisons unchanged: those comparisons already require eligibility for
+both methods. The failed drives remain counted in the primary
+constraint-failure results.</p>
+<p>As a second post-hoc check, remove the entire
+programme-10105/client-0 catalogue: both routes and both noise repeats,
+or four paired cases. Apply each exclusion to all seven methods to
+preserve matching. The ten programme units remain.</p>
+<table>
+<thead>
+<tr class="header">
+<th>D cost change versus</th>
+<th style="text-align: right;">Original paired result</th>
+<th style="text-align: right;">Exclude two failed drives</th>
+<th style="text-align: right;">Exclude all four drives from the
+catalogue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A scheduled</td>
+<td style="text-align: right;">+15.18%</td>
+<td style="text-align: right;">+15.18%</td>
+<td style="text-align: right;">+15.29%</td>
+</tr>
+<tr class="even">
+<td>B scheduled</td>
+<td style="text-align: right;">+1.66%</td>
+<td style="text-align: right;">+1.66%</td>
+<td style="text-align: right;">+1.84%</td>
+</tr>
+<tr class="odd">
+<td>E scheduled</td>
+<td style="text-align: right;">−1.02%</td>
+<td style="text-align: right;">−1.02%</td>
+<td style="text-align: right;">−1.03%</td>
+</tr>
+</tbody>
+</table>
+<p>After the full-catalogue exclusion, D/A has interval [+4.16%,
++27.47%], D/B [−14.84%, +21.28%], and D/E [−14.45%, +13.58%]. The
+conclusions are unchanged. The common eligible case counts are 356 for
+D/A and D/E, and 354 for D/B. Removing the two failed drives alone
+changes D's all-completed mean J from 0.83898 to 0.82526, a 1.64%
+reduction, but does not change its paired eligibility-conditioned cost
+effect.</p>
+<p>On the same 358 eligible D/A cases, mean tracking RMSE is 0.163 m for
+D and 0.126 m for A; mean steering-rate RMS is 1.74 versus 2.28 deg/s.
+The tradeoff persists after removing the whole catalogue. The
+underperformance against A therefore extends beyond the one failed
+catalogue.</p>
+<p>The expectation that a better controller should perform better on a
+matched closed-loop task is reasonable. The tuning evaluations were
+already closed loop. Their strongest D advantage was the fraction of
+sinusoidal contexts within 5% of the empirical optimum, rather than a
+large uniform reduction in tracking error. At 100 tests, D's earlier
+mean-J improvement over A was only 1.90% on 84 common complete eligible
+policies. Its 79.13% versus A's 67.37% context-success rate does not
+mean a 12% improvement in tracking accuracy.</p>
+<p>Also, J trades tracking RMSE against steering-rate RMS. Lower J alone
+need not mean lower tracking error. The continuous experiment then
+changes the reference family, carries the state between maneuvers and
+interpolates/filters the learned constant gains into a time-varying
+controller. It consequently tests the entire catalogue-to-driving
+deployment rule, as well as the quality of its entries. The appropriate
+diagnostic separates measured constant-gain quality on matched maneuvers
+from the effect of this deployment rule; deleting the failed catalogue
+does not isolate that distinction.</p>
+<p>Reproducible rows are in
+<code>failure_exclusion_sensitivity.csv</code> and
+<code>failure_exclusion_tracking.csv</code>; the default analysis
+command regenerates both.</p>
 <h2 id="why-the-route-split-matters">Why the route split matters</h2>
 <p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="872.39952pt" height="332.39952pt" viewBox="0 0 872.39952 332.39952" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
