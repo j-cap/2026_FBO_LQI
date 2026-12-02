@@ -1,0 +1,3385 @@
+{
+  "signature": "5965ed4e57adba7ec76dfae994bdfb6124c9bcd48856d5c048225123d5118d4c",
+  "protocol": "continuous_driving_v1",
+  "mode": "main",
+  "configuration": {
+    "tag": "tracking_continuous_driving_v1",
+    "sources": {
+      "ab": {
+        "tag": "tracking_ab_small_bonus_v1",
+        "manifest_sha256": "b8bc1d3d1d87b699934f5be6f788d54491906ef307579b3ff8dee39c8c252327",
+        "signature": "94ed6fa8874689c872861e627e3ef83bd7ab09f0ca9e22ed05c2477a1326ce51",
+        "run_sha256": {
+          "10100": "03d655ce261812704b1ff0f220c3eec873b53bd6136c6fd6c5f51af32404544c",
+          "10101": "9354eaba88f3a7953b1cdabe4435a7bf8f455cca82f10776b047ac06b8dad549",
+          "10102": "7e6f2e0089a2dc4fb10f4f219e5936565acae5efcf37f27270945b2ab6dd9d6c",
+          "10103": "9e9ec13981bfffede2ffe7ffecf5d2826fa16162ed44761e8ccd45b268214d57",
+          "10104": "32480cbdc6d553463699337c3bee134d8524c102ad77eec6d9092ab89fc8f0e7",
+          "10105": "24cbc423ad14066cd7e3f531b8e19270089b3fa4582eb2cfcf8d68ddab9a7720",
+          "10106": "205a992fe910367664e32839308d5606e85ac4dbf5b31ad6f6a4307e9b587740",
+          "10107": "dc96967545569a603867dedc710bf69f68533b469fb0861f5d9f22862bbfc65e",
+          "10108": "91faa32a888594975f56b6679e8991b5af091f117aa80b446c8c494411771b37",
+          "10109": "40cc401b97d4e2201207f5717273acb46df8eeb625c4c0a470b4d671709ac4c1"
+        }
+      },
+      "de": {
+        "tag": "tracking_budget_extension_v1",
+        "manifest_sha256": "08fb745ccdc59b9d97a5ba93547a1767f1809f9ac066903d54ec34f19a1ae493",
+        "signature": "457fc3f0f5aeac5a2ba6c0834f527dfc56543bee5c2eb3e6b42465e9bc5a8cff",
+        "run_sha256": {
+          "10100": "68fd72ab70c6c798df7e5a995c4fc6f10a174d9c4ff32fdef05335c675b9313a",
+          "10101": "5c0b1df9e73088fafb67db2b8d9550343b4139c05f777dd679629f67adba9ec8",
+          "10102": "a96668a247ca988af12bd6b82789dd940cc7b443ff7343c9351ce857aeb45a55",
+          "10103": "d4b6df7c24dc0a57773b733a28467765737f157a9726b27d7422bd7ef99e8f98",
+          "10104": "e04f8140eb06ba2e77c4532c2df4b67e94e57ff3f06331cc6649bad62b0e48d5",
+          "10105": "0a084a90462c24cfb236bf11765fdc1cffab8a2acadc5f73512efc1f5bab9749",
+          "10106": "bda8d7ee30c845c2b54908995ee8c01cd16e57746e4dba99dcef2e1e96038ed8",
+          "10107": "f161a9703c1f63af35593e7045ca5a4d07cb5095ec846d4b253704d01a2e392b",
+          "10108": "464f30ade3883dbc48feaefec59b19bb287fd35669326ab6989d540a524fd938",
+          "10109": "ba8bbae48377879d150704359b0fc3c9b892be05d14a6f112356c99eed7d5b19"
+        }
+      }
+    },
+    "catalogue_queries": 100,
+    "duration_s": 180.0,
+    "preview_s": 5.0,
+    "context_update_s": 0.5,
+    "gain_tau_s": 0.5,
+    "low_demand_rms_m_s2": 0.1,
+    "initial_frequency_hz": 0.1,
+    "fixed_context": "s24_f0.3",
+    "routes": [
+      "road_bends",
+      "road_lane_changes"
+    ],
+    "noise_repeats": 2,
+    "noise_namespace": "fedbo-continuous-driving-v1-fresh",
+    "development_seed": 10100,
+    "development_client": 0,
+    "transition_half_window_s": 2.5,
+    "bootstrap_seed": 27413,
+    "bootstrap_repeats": 20000,
+    "planned_limits": {
+      "minimum_speed_m_s": 20.0,
+      "maximum_speed_m_s": 30.0,
+      "maximum_acceleration_m_s2": 0.5,
+      "maximum_lateral_acceleration_m_s2": 2.5
+    }
+  },
+  "physics": {
+    "tag": "tracking_diagnostic_v1",
+    "dt": 0.05,
+    "duration_s": 25.0,
+    "gains": {
+      "nominal": [
+        0.005,
+        0.1,
+        0.1
+      ],
+      "log10_multiplier_bounds": [
+        -1.0,
+        1.0
+      ],
+      "sobol_power": 6,
+      "sobol_seed": 731,
+      "scaling_anchors": [
+        1.0,
+        0.5,
+        0.8,
+        1.2,
+        2.0,
+        4.0,
+        8.0
+      ]
+    },
+    "fleet": {
+      "payload_fraction": 0.2,
+      "payload_rearward_fraction_wheelbase": 0.15,
+      "front_B_multiplier": 0.85
+    },
+    "references": {
+      "speeds_m_s": [
+        20.0,
+        22.0,
+        24.0,
+        26.0,
+        28.0,
+        30.0
+      ],
+      "frequencies_hz": [
+        0.1,
+        0.3,
+        0.6
+      ],
+      "peak_ay_m_s2": 2.5,
+      "start_s": 2.0,
+      "end_s": 22.0,
+      "ramp_s": 2.0
+    },
+    "realism": {
+      "structured": {
+        "start_s": 4.0,
+        "single_duration_s": 4.0,
+        "double_half_duration_s": 1.0,
+        "curve_duration_s": 12.0,
+        "curve_kappa_m_inv": 0.0015
+      },
+      "speeds_m_s": [
+        20.0,
+        25.0,
+        30.0
+      ],
+      "trajectory_seeds": [
+        3101,
+        3102
+      ],
+      "generator_config": {
+        "init_straight_s": 2.0,
+        "base_dur_s": [
+          8.0,
+          12.5
+        ],
+        "kappa_gentle_max": 0.002,
+        "p_straight": 0.75,
+        "p_gentle": 0.25,
+        "kappa_dot_max": 0.08,
+        "lambda_evt": 0.1,
+        "p_evt_single": 0.8,
+        "p_evt_double": 0.2,
+        "lane_change_d_m": 3.5,
+        "lc_single_T_s": [
+          3.0,
+          5.0
+        ],
+        "ay_evt_max_highway": 6.0,
+        "kappa_evt_max": 0.07,
+        "lc_double_half_T_s": [
+          0.7,
+          1.1
+        ],
+        "ay_evt_max_emergency": 7.0,
+        "vx_choices": [
+          20.0,
+          25.0,
+          30.0,
+          33.0
+        ],
+        "vx_seg_s": [
+          10.0,
+          15.0
+        ],
+        "vx_tau_s": 3.0,
+        "ax_max": 2.0,
+        "psi0": 0.0,
+        "X0": 0.0,
+        "Y0": 0.0
+      }
+    },
+    "noise_sigma_state": [
+      0.02,
+      0.02,
+      0.001,
+      0.05,
+      0.0,
+      0.001
+    ],
+    "calibration_seeds": [
+      101,
+      102
+    ],
+    "validation_seeds": [
+      201,
+      202
+    ],
+    "longitudinal_gains": [
+      1.0,
+      0.1
+    ],
+    "limits": {
+      "steer_deg": 12.0,
+      "steer_rate_deg_s": 300.0,
+      "accel_m_s2": 3.0,
+      "decel_m_s2": 6.0
+    },
+    "score": {
+      "lateral_scale_m": 0.25,
+      "steer_rate_scale_deg_s": 10.0
+    },
+    "feasibility": {
+      "peak_lateral_error_m": 2.0,
+      "peak_beta_deg": 6.0,
+      "peak_speed_error_m_s": 2.0
+    },
+    "integration": {
+      "substeps": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "absolute_tolerance": 1e-05,
+      "relative_tolerance": 0.001
+    },
+    "near_optimal_relative_tolerance": 0.05,
+    "transfer": {
+      "physical_feature_scales": [
+        1500.0,
+        2500.0,
+        1.2,
+        1.4,
+        10.0,
+        1.3,
+        1.0,
+        10.0,
+        1.3,
+        1.0
+      ],
+      "transient_log_feature_scales": [
+        1.0,
+        1.0
+      ]
+    },
+    "smoke": {
+      "vehicle_ids": [
+        "compact_nominal",
+        "sport_front_tire",
+        "suv_payload"
+      ],
+      "reference_ids": [
+        "s20_f0.1",
+        "s30_f0.6"
+      ],
+      "sobol_power": 2,
+      "realism_trajectory_seeds": [
+        3101
+      ],
+      "realism_speeds_m_s": [
+        20.0,
+        25.0,
+        30.0
+      ]
+    }
+  },
+  "clients": [
+    {
+      "id": "client_00",
+      "plant_id": "hom_compact",
+      "family": "compact",
+      "params": {
+        "m": 1220.0,
+        "I_z": 1500.0,
+        "l_f": 1.05,
+        "l_r": 1.45,
+        "mu": 0.9,
+        "g": 9.81,
+        "delta_r_offset": 0.0,
+        "eps_vx": 1.0,
+        "alpha_max": 0.4363323129985824,
+        "ax_clip_min": -8.829,
+        "ax_clip_max": 6.0,
+        "pacejka_f_lat": {
+          "B": 9.0,
+          "C": 1.27,
+          "E": 0.93
+        },
+        "pacejka_r_lat": {
+          "B": 10.0,
+          "C": 1.27,
+          "E": 0.93
+        }
+      }
+    },
+    {
+      "id": "client_01",
+      "plant_id": "hom_compact",
+      "family": "compact",
+      "params": {
+        "m": 1220.0,
+        "I_z": 1500.0,
+        "l_f": 1.05,
+        "l_r": 1.45,
+        "mu": 0.9,
+        "g": 9.81,
+        "delta_r_offset": 0.0,
+        "eps_vx": 1.0,
+        "alpha_max": 0.4363323129985824,
+        "ax_clip_min": -8.829,
+        "ax_clip_max": 6.0,
+        "pacejka_f_lat": {
+          "B": 9.0,
+          "C": 1.27,
+          "E": 0.93
+        },
+        "pacejka_r_lat": {
+          "B": 10.0,
+          "C": 1.27,
+          "E": 0.93
+        }
+      }
+    },
+    {
+      "id": "client_02",
+      "plant_id": "hom_compact",
+      "family": "compact",
+      "params": {
+        "m": 1220.0,
+        "I_z": 1500.0,
+        "l_f": 1.05,
+        "l_r": 1.45,
+        "mu": 0.9,
+        "g": 9.81,
+        "delta_r_offset": 0.0,
+        "eps_vx": 1.0,
+        "alpha_max": 0.4363323129985824,
+        "ax_clip_min": -8.829,
+        "ax_clip_max": 6.0,
+        "pacejka_f_lat": {
+          "B": 9.0,
+          "C": 1.27,
+          "E": 0.93
+        },
+        "pacejka_r_lat": {
+          "B": 10.0,
+          "C": 1.27,
+          "E": 0.93
+        }
+      }
+    },
+    {
+      "id": "client_03",
+      "plant_id": "hom_compact",
+      "family": "compact",
+      "params": {
+        "m": 1220.0,
+        "I_z": 1500.0,
+        "l_f": 1.05,
+        "l_r": 1.45,
+        "mu": 0.9,
+        "g": 9.81,
+        "delta_r_offset": 0.0,
+        "eps_vx": 1.0,
+        "alpha_max": 0.4363323129985824,
+        "ax_clip_min": -8.829,
+        "ax_clip_max": 6.0,
+        "pacejka_f_lat": {
+          "B": 9.0,
+          "C": 1.27,
+          "E": 0.93
+        },
+        "pacejka_r_lat": {
+          "B": 10.0,
+          "C": 1.27,
+          "E": 0.93
+        }
+      }
+    },
+    {
+      "id": "client_04",
+      "plant_id": "hom_compact",
+      "family": "compact",
+      "params": {
+        "m": 1220.0,
+        "I_z": 1500.0,
+        "l_f": 1.05,
+        "l_r": 1.45,
+        "mu": 0.9,
+        "g": 9.81,
+        "delta_r_offset": 0.0,
+        "eps_vx": 1.0,
+        "alpha_max": 0.4363323129985824,
+        "ax_clip_min": -8.829,
+        "ax_clip_max": 6.0,
+        "pacejka_f_lat": {
+          "B": 9.0,
+          "C": 1.27,
+          "E": 0.93
+        },
+        "pacejka_r_lat": {
+          "B": 10.0,
+          "C": 1.27,
+          "E": 0.93
+        }
+      }
+    },
+    {
+      "id": "client_05",
+      "plant_id": "hom_compact",
+      "family": "compact",
+      "params": {
+        "m": 1220.0,
+        "I_z": 1500.0,
+        "l_f": 1.05,
+        "l_r": 1.45,
+        "mu": 0.9,
+        "g": 9.81,
+        "delta_r_offset": 0.0,
+        "eps_vx": 1.0,
+        "alpha_max": 0.4363323129985824,
+        "ax_clip_min": -8.829,
+        "ax_clip_max": 6.0,
+        "pacejka_f_lat": {
+          "B": 9.0,
+          "C": 1.27,
+          "E": 0.93
+        },
+        "pacejka_r_lat": {
+          "B": 10.0,
+          "C": 1.27,
+          "E": 0.93
+        }
+      }
+    },
+    {
+      "id": "client_06",
+      "plant_id": "hom_compact",
+      "family": "compact",
+      "params": {
+        "m": 1220.0,
+        "I_z": 1500.0,
+        "l_f": 1.05,
+        "l_r": 1.45,
+        "mu": 0.9,
+        "g": 9.81,
+        "delta_r_offset": 0.0,
+        "eps_vx": 1.0,
+        "alpha_max": 0.4363323129985824,
+        "ax_clip_min": -8.829,
+        "ax_clip_max": 6.0,
+        "pacejka_f_lat": {
+          "B": 9.0,
+          "C": 1.27,
+          "E": 0.93
+        },
+        "pacejka_r_lat": {
+          "B": 10.0,
+          "C": 1.27,
+          "E": 0.93
+        }
+      }
+    },
+    {
+      "id": "client_07",
+      "plant_id": "hom_compact",
+      "family": "compact",
+      "params": {
+        "m": 1220.0,
+        "I_z": 1500.0,
+        "l_f": 1.05,
+        "l_r": 1.45,
+        "mu": 0.9,
+        "g": 9.81,
+        "delta_r_offset": 0.0,
+        "eps_vx": 1.0,
+        "alpha_max": 0.4363323129985824,
+        "ax_clip_min": -8.829,
+        "ax_clip_max": 6.0,
+        "pacejka_f_lat": {
+          "B": 9.0,
+          "C": 1.27,
+          "E": 0.93
+        },
+        "pacejka_r_lat": {
+          "B": 10.0,
+          "C": 1.27,
+          "E": 0.93
+        }
+      }
+    },
+    {
+      "id": "client_08",
+      "plant_id": "hom_compact",
+      "family": "compact",
+      "params": {
+        "m": 1220.0,
+        "I_z": 1500.0,
+        "l_f": 1.05,
+        "l_r": 1.45,
+        "mu": 0.9,
+        "g": 9.81,
+        "delta_r_offset": 0.0,
+        "eps_vx": 1.0,
+        "alpha_max": 0.4363323129985824,
+        "ax_clip_min": -8.829,
+        "ax_clip_max": 6.0,
+        "pacejka_f_lat": {
+          "B": 9.0,
+          "C": 1.27,
+          "E": 0.93
+        },
+        "pacejka_r_lat": {
+          "B": 10.0,
+          "C": 1.27,
+          "E": 0.93
+        }
+      }
+    }
+  ],
+  "context_metadata": [
+    {
+      "id": "s20_f0.1",
+      "bank": "controlled",
+      "speed": 20.0,
+      "frequency": 0.1,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.5412100723481466,
+      "rms_kappa_dot": 0.0025819174086728694,
+      "spectral_peak_hz": 0.07984031936127745,
+      "spectral_centroid_hz": 0.1009227809641756
+    },
+    {
+      "id": "s20_f0.3",
+      "bank": "controlled",
+      "speed": 20.0,
+      "frequency": 0.3,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.4694853925180027,
+      "rms_kappa_dot": 0.007041256793343006,
+      "spectral_peak_hz": 0.3193612774451098,
+      "spectral_centroid_hz": 0.30224644771048137
+    },
+    {
+      "id": "s20_f0.6",
+      "bank": "controlled",
+      "speed": 20.0,
+      "frequency": 0.6,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.480004008397366,
+      "rms_kappa_dot": 0.013980956996702508,
+      "spectral_peak_hz": 0.5988023952095809,
+      "spectral_centroid_hz": 0.5999794132261438
+    },
+    {
+      "id": "s22_f0.1",
+      "bank": "controlled",
+      "speed": 22.0,
+      "frequency": 0.1,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.5412100723481466,
+      "rms_kappa_dot": 0.0021338160402255115,
+      "spectral_peak_hz": 0.07984031936127745,
+      "spectral_centroid_hz": 0.10092278096417562
+    },
+    {
+      "id": "s22_f0.3",
+      "bank": "controlled",
+      "speed": 22.0,
+      "frequency": 0.3,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.4694853925180025,
+      "rms_kappa_dot": 0.00581922049036612,
+      "spectral_peak_hz": 0.3193612774451098,
+      "spectral_centroid_hz": 0.3022464477104813
+    },
+    {
+      "id": "s22_f0.6",
+      "bank": "controlled",
+      "speed": 22.0,
+      "frequency": 0.6,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.4800040083973658,
+      "rms_kappa_dot": 0.01155450991463017,
+      "spectral_peak_hz": 0.5988023952095809,
+      "spectral_centroid_hz": 0.5999794132261441
+    },
+    {
+      "id": "s24_f0.1",
+      "bank": "controlled",
+      "speed": 24.0,
+      "frequency": 0.1,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.5412100723481468,
+      "rms_kappa_dot": 0.0017929982004672702,
+      "spectral_peak_hz": 0.07984031936127745,
+      "spectral_centroid_hz": 0.10092278096417559
+    },
+    {
+      "id": "s24_f0.3",
+      "bank": "controlled",
+      "speed": 24.0,
+      "frequency": 0.3,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.4694853925180025,
+      "rms_kappa_dot": 0.004889761662043753,
+      "spectral_peak_hz": 0.3193612774451098,
+      "spectral_centroid_hz": 0.30224644771048137
+    },
+    {
+      "id": "s24_f0.6",
+      "bank": "controlled",
+      "speed": 24.0,
+      "frequency": 0.6,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.4800040083973658,
+      "rms_kappa_dot": 0.009708997914376741,
+      "spectral_peak_hz": 0.5988023952095809,
+      "spectral_centroid_hz": 0.599979413226144
+    },
+    {
+      "id": "s26_f0.1",
+      "bank": "controlled",
+      "speed": 26.0,
+      "frequency": 0.1,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.5412100723481466,
+      "rms_kappa_dot": 0.0015277617802798042,
+      "spectral_peak_hz": 0.07984031936127745,
+      "spectral_centroid_hz": 0.10092278096417566
+    },
+    {
+      "id": "s26_f0.3",
+      "bank": "controlled",
+      "speed": 26.0,
+      "frequency": 0.3,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.4694853925180025,
+      "rms_kappa_dot": 0.004166424138072783,
+      "spectral_peak_hz": 0.3193612774451098,
+      "spectral_centroid_hz": 0.3022464477104813
+    },
+    {
+      "id": "s26_f0.6",
+      "bank": "controlled",
+      "speed": 26.0,
+      "frequency": 0.6,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.4800040083973656,
+      "rms_kappa_dot": 0.008272755619350595,
+      "spectral_peak_hz": 0.5988023952095809,
+      "spectral_centroid_hz": 0.5999794132261442
+    },
+    {
+      "id": "s28_f0.1",
+      "bank": "controlled",
+      "speed": 28.0,
+      "frequency": 0.1,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.5412100723481466,
+      "rms_kappa_dot": 0.0013173048003433006,
+      "spectral_peak_hz": 0.07984031936127745,
+      "spectral_centroid_hz": 0.10092278096417566
+    },
+    {
+      "id": "s28_f0.3",
+      "bank": "controlled",
+      "speed": 28.0,
+      "frequency": 0.3,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.4694853925180025,
+      "rms_kappa_dot": 0.0035924779557872477,
+      "spectral_peak_hz": 0.3193612774451098,
+      "spectral_centroid_hz": 0.3022464477104814
+    },
+    {
+      "id": "s28_f0.6",
+      "bank": "controlled",
+      "speed": 28.0,
+      "frequency": 0.6,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.4800040083973658,
+      "rms_kappa_dot": 0.007133141324848219,
+      "spectral_peak_hz": 0.5988023952095809,
+      "spectral_centroid_hz": 0.599979413226144
+    },
+    {
+      "id": "s30_f0.1",
+      "bank": "controlled",
+      "speed": 30.0,
+      "frequency": 0.1,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.5412100723481466,
+      "rms_kappa_dot": 0.001147518848299053,
+      "spectral_peak_hz": 0.07984031936127745,
+      "spectral_centroid_hz": 0.10092278096417565
+    },
+    {
+      "id": "s30_f0.3",
+      "bank": "controlled",
+      "speed": 30.0,
+      "frequency": 0.3,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.4694853925180025,
+      "rms_kappa_dot": 0.003129447463708002,
+      "spectral_peak_hz": 0.3193612774451098,
+      "spectral_centroid_hz": 0.30224644771048137
+    },
+    {
+      "id": "s30_f0.6",
+      "bank": "controlled",
+      "speed": 30.0,
+      "frequency": 0.6,
+      "trajectory_seed": null,
+      "peak_ay_ref": 2.5,
+      "rms_ay_ref": 1.4800040083973658,
+      "rms_kappa_dot": 0.0062137586652011145,
+      "spectral_peak_hz": 0.5988023952095809,
+      "spectral_centroid_hz": 0.5999794132261442
+    }
+  ],
+  "gain_bounds": {
+    "minimum": [
+      0.0005001926794457082,
+      0.010019561174926863,
+      0.010006390141373243
+    ],
+    "maximum": [
+      0.15,
+      1.0,
+      0.9996949428455979
+    ]
+  },
+  "modes": [
+    "factory",
+    "A_scheduled",
+    "B_scheduled",
+    "D_scheduled",
+    "E_scheduled",
+    "B_fixed",
+    "D_fixed"
+  ],
+  "jobs": [
+    {
+      "seed": 10100,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2631347541
+    },
+    {
+      "seed": 10100,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3894745375
+    },
+    {
+      "seed": 10100,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2160706895
+    },
+    {
+      "seed": 10100,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1821007301
+    },
+    {
+      "seed": 10100,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 689567153
+    },
+    {
+      "seed": 10100,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3639974923
+    },
+    {
+      "seed": 10100,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1567799189
+    },
+    {
+      "seed": 10100,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 4114089359
+    },
+    {
+      "seed": 10100,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2198243242
+    },
+    {
+      "seed": 10100,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3525693779
+    },
+    {
+      "seed": 10100,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3998957917
+    },
+    {
+      "seed": 10100,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2867758276
+    },
+    {
+      "seed": 10100,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2765846893
+    },
+    {
+      "seed": 10100,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3413979585
+    },
+    {
+      "seed": 10100,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1939468730
+    },
+    {
+      "seed": 10100,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2169974805
+    },
+    {
+      "seed": 10100,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1709209739
+    },
+    {
+      "seed": 10100,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1178340928
+    },
+    {
+      "seed": 10100,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1379124422
+    },
+    {
+      "seed": 10100,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 570183949
+    },
+    {
+      "seed": 10100,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3993301358
+    },
+    {
+      "seed": 10100,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3753995567
+    },
+    {
+      "seed": 10100,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1593356314
+    },
+    {
+      "seed": 10100,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1981806978
+    },
+    {
+      "seed": 10100,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1771360197
+    },
+    {
+      "seed": 10100,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 613497143
+    },
+    {
+      "seed": 10100,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2549793356
+    },
+    {
+      "seed": 10100,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 647028436
+    },
+    {
+      "seed": 10100,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 98610789
+    },
+    {
+      "seed": 10100,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 2123017091
+    },
+    {
+      "seed": 10100,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1186763202
+    },
+    {
+      "seed": 10100,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2946791546
+    },
+    {
+      "seed": 10100,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2965341748
+    },
+    {
+      "seed": 10100,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3161619398
+    },
+    {
+      "seed": 10100,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2953069927
+    },
+    {
+      "seed": 10100,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 659546602
+    },
+    {
+      "seed": 10101,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 677992576
+    },
+    {
+      "seed": 10101,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 70288651
+    },
+    {
+      "seed": 10101,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 268329260
+    },
+    {
+      "seed": 10101,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1529747505
+    },
+    {
+      "seed": 10101,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1563105928
+    },
+    {
+      "seed": 10101,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1714149238
+    },
+    {
+      "seed": 10101,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1071494417
+    },
+    {
+      "seed": 10101,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 412188421
+    },
+    {
+      "seed": 10101,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 4110605483
+    },
+    {
+      "seed": 10101,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3724844025
+    },
+    {
+      "seed": 10101,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 42637933
+    },
+    {
+      "seed": 10101,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1936805694
+    },
+    {
+      "seed": 10101,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1308194048
+    },
+    {
+      "seed": 10101,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 712643864
+    },
+    {
+      "seed": 10101,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 60683174
+    },
+    {
+      "seed": 10101,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 159355830
+    },
+    {
+      "seed": 10101,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1306921572
+    },
+    {
+      "seed": 10101,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3231208896
+    },
+    {
+      "seed": 10101,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3135748448
+    },
+    {
+      "seed": 10101,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1198937249
+    },
+    {
+      "seed": 10101,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1772124566
+    },
+    {
+      "seed": 10101,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3423739568
+    },
+    {
+      "seed": 10101,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3763478146
+    },
+    {
+      "seed": 10101,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2502710767
+    },
+    {
+      "seed": 10101,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 673490765
+    },
+    {
+      "seed": 10101,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 2490297729
+    },
+    {
+      "seed": 10101,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2513609285
+    },
+    {
+      "seed": 10101,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2170134204
+    },
+    {
+      "seed": 10101,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3204909819
+    },
+    {
+      "seed": 10101,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3552387295
+    },
+    {
+      "seed": 10101,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 22344894
+    },
+    {
+      "seed": 10101,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 228706523
+    },
+    {
+      "seed": 10101,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2698026585
+    },
+    {
+      "seed": 10101,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1973656934
+    },
+    {
+      "seed": 10101,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2248353816
+    },
+    {
+      "seed": 10101,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 174672198
+    },
+    {
+      "seed": 10102,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1972237919
+    },
+    {
+      "seed": 10102,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1916007525
+    },
+    {
+      "seed": 10102,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3166772198
+    },
+    {
+      "seed": 10102,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2050652230
+    },
+    {
+      "seed": 10102,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1593421090
+    },
+    {
+      "seed": 10102,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 2113459197
+    },
+    {
+      "seed": 10102,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2788757705
+    },
+    {
+      "seed": 10102,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 107939453
+    },
+    {
+      "seed": 10102,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2853774289
+    },
+    {
+      "seed": 10102,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 4234642982
+    },
+    {
+      "seed": 10102,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 4030805470
+    },
+    {
+      "seed": 10102,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 126361517
+    },
+    {
+      "seed": 10102,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 378230529
+    },
+    {
+      "seed": 10102,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3130560936
+    },
+    {
+      "seed": 10102,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1644057584
+    },
+    {
+      "seed": 10102,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1156532087
+    },
+    {
+      "seed": 10102,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1683703340
+    },
+    {
+      "seed": 10102,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 256456226
+    },
+    {
+      "seed": 10102,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3069388266
+    },
+    {
+      "seed": 10102,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2119453057
+    },
+    {
+      "seed": 10102,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1660545965
+    },
+    {
+      "seed": 10102,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 4086273850
+    },
+    {
+      "seed": 10102,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3220221804
+    },
+    {
+      "seed": 10102,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1286735009
+    },
+    {
+      "seed": 10102,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 595673961
+    },
+    {
+      "seed": 10102,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 2278482608
+    },
+    {
+      "seed": 10102,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2055902126
+    },
+    {
+      "seed": 10102,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3429816662
+    },
+    {
+      "seed": 10102,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2158470034
+    },
+    {
+      "seed": 10102,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3041965140
+    },
+    {
+      "seed": 10102,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 418389894
+    },
+    {
+      "seed": 10102,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1536185236
+    },
+    {
+      "seed": 10102,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1899553155
+    },
+    {
+      "seed": 10102,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1443082169
+    },
+    {
+      "seed": 10102,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3560802578
+    },
+    {
+      "seed": 10102,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3221122822
+    },
+    {
+      "seed": 10103,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3161169615
+    },
+    {
+      "seed": 10103,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3530576819
+    },
+    {
+      "seed": 10103,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 4057574221
+    },
+    {
+      "seed": 10103,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2027353728
+    },
+    {
+      "seed": 10103,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3938167645
+    },
+    {
+      "seed": 10103,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3735247788
+    },
+    {
+      "seed": 10103,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 4062840484
+    },
+    {
+      "seed": 10103,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2295811881
+    },
+    {
+      "seed": 10103,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2183462296
+    },
+    {
+      "seed": 10103,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1144788895
+    },
+    {
+      "seed": 10103,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1647345589
+    },
+    {
+      "seed": 10103,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3832303351
+    },
+    {
+      "seed": 10103,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 646715566
+    },
+    {
+      "seed": 10103,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1722436659
+    },
+    {
+      "seed": 10103,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3448160116
+    },
+    {
+      "seed": 10103,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3308086184
+    },
+    {
+      "seed": 10103,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3855951332
+    },
+    {
+      "seed": 10103,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1606085784
+    },
+    {
+      "seed": 10103,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 55505003
+    },
+    {
+      "seed": 10103,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3992628749
+    },
+    {
+      "seed": 10103,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1515111254
+    },
+    {
+      "seed": 10103,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1001809055
+    },
+    {
+      "seed": 10103,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1206064447
+    },
+    {
+      "seed": 10103,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3218339443
+    },
+    {
+      "seed": 10103,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3713938272
+    },
+    {
+      "seed": 10103,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 2548414477
+    },
+    {
+      "seed": 10103,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3849892465
+    },
+    {
+      "seed": 10103,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3117942528
+    },
+    {
+      "seed": 10103,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1882538776
+    },
+    {
+      "seed": 10103,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 2183656679
+    },
+    {
+      "seed": 10103,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3394830484
+    },
+    {
+      "seed": 10103,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 454893836
+    },
+    {
+      "seed": 10103,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3585662599
+    },
+    {
+      "seed": 10103,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3077878077
+    },
+    {
+      "seed": 10103,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1768564160
+    },
+    {
+      "seed": 10103,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3587956499
+    },
+    {
+      "seed": 10104,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2600889478
+    },
+    {
+      "seed": 10104,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1643027373
+    },
+    {
+      "seed": 10104,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 819549257
+    },
+    {
+      "seed": 10104,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 464321208
+    },
+    {
+      "seed": 10104,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3234243817
+    },
+    {
+      "seed": 10104,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3673690971
+    },
+    {
+      "seed": 10104,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1288751359
+    },
+    {
+      "seed": 10104,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3850591040
+    },
+    {
+      "seed": 10104,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2487136289
+    },
+    {
+      "seed": 10104,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 2142358275
+    },
+    {
+      "seed": 10104,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 69318470
+    },
+    {
+      "seed": 10104,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 205394408
+    },
+    {
+      "seed": 10104,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2987730279
+    },
+    {
+      "seed": 10104,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1461737803
+    },
+    {
+      "seed": 10104,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 849783482
+    },
+    {
+      "seed": 10104,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2642591088
+    },
+    {
+      "seed": 10104,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3747701236
+    },
+    {
+      "seed": 10104,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 485106109
+    },
+    {
+      "seed": 10104,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2970281126
+    },
+    {
+      "seed": 10104,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1354894128
+    },
+    {
+      "seed": 10104,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3802074735
+    },
+    {
+      "seed": 10104,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1385630792
+    },
+    {
+      "seed": 10104,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3072292007
+    },
+    {
+      "seed": 10104,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1645543149
+    },
+    {
+      "seed": 10104,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 135165262
+    },
+    {
+      "seed": 10104,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 2782740026
+    },
+    {
+      "seed": 10104,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3866774855
+    },
+    {
+      "seed": 10104,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2471335123
+    },
+    {
+      "seed": 10104,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3234562050
+    },
+    {
+      "seed": 10104,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3622445550
+    },
+    {
+      "seed": 10104,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3918510167
+    },
+    {
+      "seed": 10104,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 82713585
+    },
+    {
+      "seed": 10104,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3497822959
+    },
+    {
+      "seed": 10104,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 2673684886
+    },
+    {
+      "seed": 10104,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1955353999
+    },
+    {
+      "seed": 10104,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 359476979
+    },
+    {
+      "seed": 10105,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2198059416
+    },
+    {
+      "seed": 10105,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1401771963
+    },
+    {
+      "seed": 10105,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1952081738
+    },
+    {
+      "seed": 10105,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3076351325
+    },
+    {
+      "seed": 10105,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 106938842
+    },
+    {
+      "seed": 10105,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 2890934535
+    },
+    {
+      "seed": 10105,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1607827628
+    },
+    {
+      "seed": 10105,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3691874663
+    },
+    {
+      "seed": 10105,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3602308263
+    },
+    {
+      "seed": 10105,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1243888974
+    },
+    {
+      "seed": 10105,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2546440232
+    },
+    {
+      "seed": 10105,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 357649392
+    },
+    {
+      "seed": 10105,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2683281596
+    },
+    {
+      "seed": 10105,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3225950572
+    },
+    {
+      "seed": 10105,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2901152604
+    },
+    {
+      "seed": 10105,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 4249702889
+    },
+    {
+      "seed": 10105,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2457971779
+    },
+    {
+      "seed": 10105,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 272902688
+    },
+    {
+      "seed": 10105,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3334859828
+    },
+    {
+      "seed": 10105,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2325456164
+    },
+    {
+      "seed": 10105,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2563761902
+    },
+    {
+      "seed": 10105,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1622807028
+    },
+    {
+      "seed": 10105,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 631467022
+    },
+    {
+      "seed": 10105,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 147495382
+    },
+    {
+      "seed": 10105,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1910165342
+    },
+    {
+      "seed": 10105,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3367360647
+    },
+    {
+      "seed": 10105,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2972558826
+    },
+    {
+      "seed": 10105,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 4024642671
+    },
+    {
+      "seed": 10105,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3672443525
+    },
+    {
+      "seed": 10105,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 4120761376
+    },
+    {
+      "seed": 10105,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 186559476
+    },
+    {
+      "seed": 10105,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3183204084
+    },
+    {
+      "seed": 10105,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1873873173
+    },
+    {
+      "seed": 10105,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3645136947
+    },
+    {
+      "seed": 10105,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2727567399
+    },
+    {
+      "seed": 10105,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3383345204
+    },
+    {
+      "seed": 10106,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3629478947
+    },
+    {
+      "seed": 10106,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1020256694
+    },
+    {
+      "seed": 10106,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2548660563
+    },
+    {
+      "seed": 10106,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3820320242
+    },
+    {
+      "seed": 10106,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3695716417
+    },
+    {
+      "seed": 10106,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1844076490
+    },
+    {
+      "seed": 10106,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3171539062
+    },
+    {
+      "seed": 10106,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 759246040
+    },
+    {
+      "seed": 10106,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2557509691
+    },
+    {
+      "seed": 10106,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3990270333
+    },
+    {
+      "seed": 10106,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3396754849
+    },
+    {
+      "seed": 10106,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2569535812
+    },
+    {
+      "seed": 10106,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1151670996
+    },
+    {
+      "seed": 10106,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3987748029
+    },
+    {
+      "seed": 10106,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 4275716356
+    },
+    {
+      "seed": 10106,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 470134929
+    },
+    {
+      "seed": 10106,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 374788440
+    },
+    {
+      "seed": 10106,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 741602919
+    },
+    {
+      "seed": 10106,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2208151552
+    },
+    {
+      "seed": 10106,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2173184645
+    },
+    {
+      "seed": 10106,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3936157288
+    },
+    {
+      "seed": 10106,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3500670493
+    },
+    {
+      "seed": 10106,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3473798267
+    },
+    {
+      "seed": 10106,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3190535655
+    },
+    {
+      "seed": 10106,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2370220282
+    },
+    {
+      "seed": 10106,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1281354364
+    },
+    {
+      "seed": 10106,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3677004204
+    },
+    {
+      "seed": 10106,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 418263030
+    },
+    {
+      "seed": 10106,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1407415662
+    },
+    {
+      "seed": 10106,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1422741803
+    },
+    {
+      "seed": 10106,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 4134539133
+    },
+    {
+      "seed": 10106,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1058577138
+    },
+    {
+      "seed": 10106,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1385660478
+    },
+    {
+      "seed": 10106,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3559968389
+    },
+    {
+      "seed": 10106,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1445379763
+    },
+    {
+      "seed": 10106,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1475784802
+    },
+    {
+      "seed": 10107,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1767341226
+    },
+    {
+      "seed": 10107,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1423101313
+    },
+    {
+      "seed": 10107,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1906558862
+    },
+    {
+      "seed": 10107,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3047785065
+    },
+    {
+      "seed": 10107,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2525484179
+    },
+    {
+      "seed": 10107,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 4135523685
+    },
+    {
+      "seed": 10107,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 4142235696
+    },
+    {
+      "seed": 10107,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3863700385
+    },
+    {
+      "seed": 10107,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 800179242
+    },
+    {
+      "seed": 10107,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1668408564
+    },
+    {
+      "seed": 10107,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3895824678
+    },
+    {
+      "seed": 10107,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3274973201
+    },
+    {
+      "seed": 10107,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2782920043
+    },
+    {
+      "seed": 10107,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 796581919
+    },
+    {
+      "seed": 10107,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2083916429
+    },
+    {
+      "seed": 10107,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 502948564
+    },
+    {
+      "seed": 10107,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 721402686
+    },
+    {
+      "seed": 10107,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 323451679
+    },
+    {
+      "seed": 10107,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 4086525728
+    },
+    {
+      "seed": 10107,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2003024429
+    },
+    {
+      "seed": 10107,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1512779709
+    },
+    {
+      "seed": 10107,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3163827449
+    },
+    {
+      "seed": 10107,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3750950163
+    },
+    {
+      "seed": 10107,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1520454443
+    },
+    {
+      "seed": 10107,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1238770319
+    },
+    {
+      "seed": 10107,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1085358828
+    },
+    {
+      "seed": 10107,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3660047982
+    },
+    {
+      "seed": 10107,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2108639341
+    },
+    {
+      "seed": 10107,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1731113930
+    },
+    {
+      "seed": 10107,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1312865498
+    },
+    {
+      "seed": 10107,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2273544540
+    },
+    {
+      "seed": 10107,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 4117997101
+    },
+    {
+      "seed": 10107,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2759159859
+    },
+    {
+      "seed": 10107,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3934787736
+    },
+    {
+      "seed": 10107,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 4091353355
+    },
+    {
+      "seed": 10107,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1153002684
+    },
+    {
+      "seed": 10108,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3280442033
+    },
+    {
+      "seed": 10108,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1749276065
+    },
+    {
+      "seed": 10108,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1998207631
+    },
+    {
+      "seed": 10108,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3622966964
+    },
+    {
+      "seed": 10108,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 4034225754
+    },
+    {
+      "seed": 10108,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3781988515
+    },
+    {
+      "seed": 10108,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2470601508
+    },
+    {
+      "seed": 10108,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2747161835
+    },
+    {
+      "seed": 10108,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2408367138
+    },
+    {
+      "seed": 10108,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 325603449
+    },
+    {
+      "seed": 10108,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2675757068
+    },
+    {
+      "seed": 10108,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3402216678
+    },
+    {
+      "seed": 10108,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2893248178
+    },
+    {
+      "seed": 10108,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3283162149
+    },
+    {
+      "seed": 10108,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2845010587
+    },
+    {
+      "seed": 10108,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3420751592
+    },
+    {
+      "seed": 10108,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3335194732
+    },
+    {
+      "seed": 10108,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 837319047
+    },
+    {
+      "seed": 10108,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1562547905
+    },
+    {
+      "seed": 10108,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2898087865
+    },
+    {
+      "seed": 10108,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3221703760
+    },
+    {
+      "seed": 10108,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 221328510
+    },
+    {
+      "seed": 10108,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 604124760
+    },
+    {
+      "seed": 10108,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 988701043
+    },
+    {
+      "seed": 10108,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1815275103
+    },
+    {
+      "seed": 10108,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3402447720
+    },
+    {
+      "seed": 10108,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3003578074
+    },
+    {
+      "seed": 10108,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1618292528
+    },
+    {
+      "seed": 10108,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2599737842
+    },
+    {
+      "seed": 10108,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 2839596952
+    },
+    {
+      "seed": 10108,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2187728074
+    },
+    {
+      "seed": 10108,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1145257094
+    },
+    {
+      "seed": 10108,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3715053477
+    },
+    {
+      "seed": 10108,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 2426386137
+    },
+    {
+      "seed": 10108,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2721031337
+    },
+    {
+      "seed": 10108,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 802475680
+    },
+    {
+      "seed": 10109,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 126386694
+    },
+    {
+      "seed": 10109,
+      "client": 0,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3210833727
+    },
+    {
+      "seed": 10109,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1515941080
+    },
+    {
+      "seed": 10109,
+      "client": 0,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3227756967
+    },
+    {
+      "seed": 10109,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 4008720236
+    },
+    {
+      "seed": 10109,
+      "client": 1,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 209864509
+    },
+    {
+      "seed": 10109,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 3149504548
+    },
+    {
+      "seed": 10109,
+      "client": 1,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 2976621650
+    },
+    {
+      "seed": 10109,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3280972025
+    },
+    {
+      "seed": 10109,
+      "client": 2,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3877581108
+    },
+    {
+      "seed": 10109,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2326974230
+    },
+    {
+      "seed": 10109,
+      "client": 2,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1238635491
+    },
+    {
+      "seed": 10109,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3762992216
+    },
+    {
+      "seed": 10109,
+      "client": 3,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 2318790328
+    },
+    {
+      "seed": 10109,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 234944883
+    },
+    {
+      "seed": 10109,
+      "client": 3,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3216709215
+    },
+    {
+      "seed": 10109,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 1433060574
+    },
+    {
+      "seed": 10109,
+      "client": 4,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1205806377
+    },
+    {
+      "seed": 10109,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 2647643389
+    },
+    {
+      "seed": 10109,
+      "client": 4,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 3001553169
+    },
+    {
+      "seed": 10109,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 3104328075
+    },
+    {
+      "seed": 10109,
+      "client": 5,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 3170326227
+    },
+    {
+      "seed": 10109,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1285703889
+    },
+    {
+      "seed": 10109,
+      "client": 5,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1384263392
+    },
+    {
+      "seed": 10109,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 4073938176
+    },
+    {
+      "seed": 10109,
+      "client": 6,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 187972304
+    },
+    {
+      "seed": 10109,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1568273830
+    },
+    {
+      "seed": 10109,
+      "client": 6,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1397143805
+    },
+    {
+      "seed": 10109,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 601744172
+    },
+    {
+      "seed": 10109,
+      "client": 7,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1878990647
+    },
+    {
+      "seed": 10109,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 4083241692
+    },
+    {
+      "seed": 10109,
+      "client": 7,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 213430808
+    },
+    {
+      "seed": 10109,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 0,
+      "noise_seed": 2683102545
+    },
+    {
+      "seed": 10109,
+      "client": 8,
+      "route": "road_bends",
+      "repeat": 1,
+      "noise_seed": 1689785897
+    },
+    {
+      "seed": 10109,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 0,
+      "noise_seed": 1285700390
+    },
+    {
+      "seed": 10109,
+      "client": 8,
+      "route": "road_lane_changes",
+      "repeat": 1,
+      "noise_seed": 1699907704
+    }
+  ],
+  "catalogue_sha256": "5cc8a5139910ee5fc2357a42035eb85910bcbdb345af1d6c3bdd05a8768f4d9a",
+  "reference_arrays_sha256": "72b6327e226d9b4f00f2f6e1e5464fbaafdb039736baf3422db3422fd0a88d98",
+  "source_inputs": {
+    "code/results/tracking_ab_small_bonus_v1/run_manifest.json": "b8bc1d3d1d87b699934f5be6f788d54491906ef307579b3ff8dee39c8c252327",
+    "code/results/tracking_ab_small_bonus_v1/completion.json": "0725b853087dff09aa0fedf9f983a7fe8cd39806f2c157c16c7da5fbe1bca97c",
+    "code/results/tracking_ab_small_bonus_v1/runs/10100.json": "03d655ce261812704b1ff0f220c3eec873b53bd6136c6fd6c5f51af32404544c",
+    "code/results/tracking_ab_small_bonus_v1/runs/10101.json": "9354eaba88f3a7953b1cdabe4435a7bf8f455cca82f10776b047ac06b8dad549",
+    "code/results/tracking_ab_small_bonus_v1/runs/10102.json": "7e6f2e0089a2dc4fb10f4f219e5936565acae5efcf37f27270945b2ab6dd9d6c",
+    "code/results/tracking_ab_small_bonus_v1/runs/10103.json": "9e9ec13981bfffede2ffe7ffecf5d2826fa16162ed44761e8ccd45b268214d57",
+    "code/results/tracking_ab_small_bonus_v1/runs/10104.json": "32480cbdc6d553463699337c3bee134d8524c102ad77eec6d9092ab89fc8f0e7",
+    "code/results/tracking_ab_small_bonus_v1/runs/10105.json": "24cbc423ad14066cd7e3f531b8e19270089b3fa4582eb2cfcf8d68ddab9a7720",
+    "code/results/tracking_ab_small_bonus_v1/runs/10106.json": "205a992fe910367664e32839308d5606e85ac4dbf5b31ad6f6a4307e9b587740",
+    "code/results/tracking_ab_small_bonus_v1/runs/10107.json": "dc96967545569a603867dedc710bf69f68533b469fb0861f5d9f22862bbfc65e",
+    "code/results/tracking_ab_small_bonus_v1/runs/10108.json": "91faa32a888594975f56b6679e8991b5af091f117aa80b446c8c494411771b37",
+    "code/results/tracking_ab_small_bonus_v1/runs/10109.json": "40cc401b97d4e2201207f5717273acb46df8eeb625c4c0a470b4d671709ac4c1",
+    "code/results/tracking_budget_extension_v1/run_manifest.json": "08fb745ccdc59b9d97a5ba93547a1767f1809f9ac066903d54ec34f19a1ae493",
+    "code/results/tracking_budget_extension_v1/completion.json": "6d52836e589f3b4f70ba19558f2e53c6d141060f7e5bcb11f69dfaf81a5c2e70",
+    "code/results/tracking_budget_extension_v1/runs/k1/10100.json": "68fd72ab70c6c798df7e5a995c4fc6f10a174d9c4ff32fdef05335c675b9313a",
+    "code/results/tracking_budget_extension_v1/runs/k1/10101.json": "5c0b1df9e73088fafb67db2b8d9550343b4139c05f777dd679629f67adba9ec8",
+    "code/results/tracking_budget_extension_v1/runs/k1/10102.json": "a96668a247ca988af12bd6b82789dd940cc7b443ff7343c9351ce857aeb45a55",
+    "code/results/tracking_budget_extension_v1/runs/k1/10103.json": "d4b6df7c24dc0a57773b733a28467765737f157a9726b27d7422bd7ef99e8f98",
+    "code/results/tracking_budget_extension_v1/runs/k1/10104.json": "e04f8140eb06ba2e77c4532c2df4b67e94e57ff3f06331cc6649bad62b0e48d5",
+    "code/results/tracking_budget_extension_v1/runs/k1/10105.json": "0a084a90462c24cfb236bf11765fdc1cffab8a2acadc5f73512efc1f5bab9749",
+    "code/results/tracking_budget_extension_v1/runs/k1/10106.json": "bda8d7ee30c845c2b54908995ee8c01cd16e57746e4dba99dcef2e1e96038ed8",
+    "code/results/tracking_budget_extension_v1/runs/k1/10107.json": "f161a9703c1f63af35593e7045ca5a4d07cb5095ec846d4b253704d01a2e392b",
+    "code/results/tracking_budget_extension_v1/runs/k1/10108.json": "464f30ade3883dbc48feaefec59b19bb287fd35669326ab6989d540a524fd938",
+    "code/results/tracking_budget_extension_v1/runs/k1/10109.json": "ba8bbae48377879d150704359b0fc3c9b892be05d14a6f112356c99eed7d5b19"
+  },
+  "source_hashes": {
+    "code/scripts/tracking_continuous_driving.py": "246b29a5b3aa86807094d1cbe5b89bc08fdeeff7481d7d1191c7706a428fa871",
+    "code/config/runs/tracking_continuous_driving.json": "9f3ea74ebd71df0f17541c75de0abe21cbc03c14de5d070b264c1381cd1ebfbc",
+    "code/src/tracking_continuous_reference.py": "a29e5a744e1580fda6e22c9c1efea5b396cbd972c5de5f542cc1c3046446ecff",
+    "code/src/tracking_continuous_simulation.py": "a8dc6b8b895c604f1cdb0f382fa720638a2ab9eb74df5d649e0ad610d18c209c",
+    "code/src/tracking_continuous_report.py": "031ece50ae602e31f922e22c616dd854f0317454b9bda3b981c828bd6391d47b",
+    "code/src/tracking_task.py": "8d2fe944db07e295be78e326578108d8062d2aeddc42c099f46fc00a42ecb555",
+    "code/src/tracking_context.py": "efb18608a8fac898703507a064dc1e50dbf55b0f3f4801bf72edb52a76e095b4"
+  },
+  "calibration": {
+    "raw_anchors_hz": [
+      0.09998389245693905,
+      0.29957350576897007,
+      0.5965927588236299
+    ],
+    "training_labels_hz": [
+      0.1,
+      0.3,
+      0.6
+    ],
+    "reference_only": true,
+    "flat_window_start_s": [
+      4.0,
+      15.0
+    ],
+    "raw_anchor_ranges_hz": [
+      [
+        0.09998355147111494,
+        0.09998453842656777
+      ],
+      [
+        0.2995560651448635,
+        0.2995827116379244
+      ],
+      [
+        0.5964736196832839,
+        0.5966663789672229
+      ]
+    ]
+  },
+  "geometry": [
+    {
+      "route": "road_bends",
+      "duration_s": 180.0,
+      "speed_min": 20.0,
+      "speed_max": 30.0,
+      "peak_acceleration": 0.26179908874180313,
+      "peak_lateral_acceleration": 2.2,
+      "straight_preview_end": true
+    },
+    {
+      "route": "road_lane_changes",
+      "duration_s": 180.0,
+      "speed_min": 20.0,
+      "speed_max": 30.0,
+      "peak_acceleration": 0.20943935712196549,
+      "peak_lateral_acceleration": 2.1564247427689813,
+      "straight_preview_end": true,
+      "lane_geometry_error_m": 3.1346557500810945e-06
+    }
+  ],
+  "learning_during_driving": false,
+  "held_out_selection": false,
+  "claim": "Frozen-controller deployment on synthetic road-like references; no continuous optimum or hardware claim.",
+  "initial_state": "One on-reference initialization per route; zero applied steering; scheduled gains start at factory.",
+  "estimator": "Planned current speed and 5 s preview RMS(qdot)/(2 pi RMS(q)), q=v_ref^2*kappa_ref; reference-only calibration.",
+  "scheduler": "Speed/log-frequency corner weights; linear physical gains; missing corners use factory; per-tick first-order gain filter.",
+  "fixed_baselines": "Paid incumbent at 24 m/s and 0.3 Hz; factory if absent; not an optimal constant controller.",
+  "statistical_unit": "Programme: average clients, routes and noise repeats before paired bootstrap.",
+  "representative_rule": "Seed 10100, client 0, repeat 0 for each route, chosen before deployment results.",
+  "catalogue_file_sha256": "5bb8b7953b446fcf9ac44f5cfc10569ac22a7b52c8a0cc0f1a7f92efe60e8dcb",
+  "reference_file_sha256": "a90b1dbbd25320b156af4131d449954dc2c0029bcbb7ca02f4c37bfefbfcbfe7",
+  "git_head": "a33eef3ca41f477eb2c92d8f67f3dae410b75fcd",
+  "runtime": {
+    "python": "3.11.16",
+    "numpy": "2.3.2",
+    "scipy": "1.16.1",
+    "platform": "Windows-10-10.0.26100-SP0"
+  }
+}

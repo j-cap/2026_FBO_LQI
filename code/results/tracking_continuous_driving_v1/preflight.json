@@ -1,0 +1,85 @@
+{
+  "signature": "5965ed4e57adba7ec76dfae994bdfb6124c9bcd48856d5c048225123d5118d4c",
+  "passed": true,
+  "catalogue_sets": 90,
+  "methods": 4,
+  "missing_paid_corners": {
+    "A": 3,
+    "B": 3,
+    "D": 3,
+    "E": 3
+  },
+  "jobs": 360,
+  "logical_drives": 2520,
+  "maximum_gain_step_in_factory_units": 2.7885803920710273,
+  "calibration": {
+    "raw_anchors_hz": [
+      0.09998389245693905,
+      0.29957350576897007,
+      0.5965927588236299
+    ],
+    "training_labels_hz": [
+      0.1,
+      0.3,
+      0.6
+    ],
+    "reference_only": true,
+    "flat_window_start_s": [
+      4.0,
+      15.0
+    ],
+    "raw_anchor_ranges_hz": [
+      [
+        0.09998355147111494,
+        0.09998453842656777
+      ],
+      [
+        0.2995560651448635,
+        0.2995827116379244
+      ],
+      [
+        0.5964736196832839,
+        0.5966663789672229
+      ]
+    ]
+  },
+  "geometry": [
+    {
+      "route": "road_bends",
+      "duration_s": 180.0,
+      "speed_min": 20.0,
+      "speed_max": 30.0,
+      "peak_acceleration": 0.26179908874180313,
+      "peak_lateral_acceleration": 2.2,
+      "straight_preview_end": true
+    },
+    {
+      "route": "road_lane_changes",
+      "duration_s": 180.0,
+      "speed_min": 20.0,
+      "speed_max": 30.0,
+      "peak_acceleration": 0.20943935712196549,
+      "peak_lateral_acceleration": 2.1564247427689813,
+      "straight_preview_end": true,
+      "lane_geometry_error_m": 3.1346557500810945e-06
+    }
+  ],
+  "new_vehicle_rollouts": 0,
+  "validation_labels_used": 0,
+  "context_diagnostics": {
+    "road_bends": {
+      "hold_fraction": 0.2972222222222222,
+      "frequency_projection_fraction": 0.5861111111111111,
+      "speed_projection_fraction": 0.0,
+      "frequency_min": 0.1,
+      "frequency_max": 0.3771159555577992
+    },
+    "road_lane_changes": {
+      "hold_fraction": 0.5777777777777777,
+      "frequency_projection_fraction": 0.022222222222222223,
+      "speed_projection_fraction": 0.0,
+      "frequency_min": 0.1,
+      "frequency_max": 0.6
+    }
+  }
+}
