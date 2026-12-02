@@ -3,6 +3,14 @@
 Research repository for online fleet-assisted calibration of trajectory-tracking
 controller gains. Earlier LQI experiments remain archived.
 
+Latest continuous-deployment component analysis: [steering-rate activity](docs/analysis/continuous_activity/report.md).
+D's average steering-rate RMS is 15.17% lower than matched E over all 360
+completed driving pairs, with observed mean tracking RMSE 16.62 versus 16.78 cm.
+D has two constraint violations versus none for E. The activity advantage is
+also present on common eligible pairs; it is a catalogue comparison under a
+shared scheduler, rather than proof that scheduling itself reduces activity.
+Reproduce with `python code/scripts/analyze_tracking_continuous_activity.py`.
+
 Latest gain-quality diagnostic: [saved constant-gain evaluations](docs/analysis/constant_gain_quality/report.md).
 At 100 tests, D's 1.90% lower paired cost than A comes with 6.17% higher tracking
 RMSE and 17.09% lower steering-rate RMS. This tradeoff is present before

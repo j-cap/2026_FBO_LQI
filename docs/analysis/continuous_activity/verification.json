@@ -1,0 +1,20 @@
+{
+  "signature": "5965ed4e57adba7ec76dfae994bdfb6124c9bcd48856d5c048225123d5118d4c",
+  "source_commit": "f8b63ba1bb206650a9126884c7d8b5ccf1b29a2b",
+  "original_cases": 360,
+  "original_outcomes": 2520,
+  "programme_clusters": 10,
+  "bootstrap_repeats": 20000,
+  "bootstrap_seed": 59186,
+  "chosen_tracking_margin_cm": null,
+  "original_cost_point_estimates_reproduced": true,
+  "original_outputs_unchanged": true,
+  "new_rollouts": 0,
+  "new_BO_queries": 0,
+  "source_file_checks": 380,
+  "analysis_script_sha256": "8db251963c3ec3d2195f05a868eff33505b34c47ea2ab02d9f1974422f57967f",
+  "cohort_rule": "All completed paired drives, plus common whole-drive eligible cases. Failed constraints remain in all-case counts.",
+  "aggregation_rule": "Pooled case means/ratios with programme-cluster bootstrap; original mean programme percentages also reported.",
+  "boundary_rule": "Mean of RMS values over predefined \u00b12.5 s boundary windows, averaged within each drive; not independent windows.",
+  "margin_rule": "1/2/3/5 cm are sensitivity examples, not engineering choices. Optional user margin is recorded separately."
+}
