@@ -3,6 +3,13 @@
 Research repository for online fleet-assisted calibration of trajectory-tracking
 controller gains. Earlier LQI experiments remain archived.
 
+Latest gain-quality diagnostic: [saved constant-gain evaluations](docs/analysis/constant_gain_quality/report.md).
+At 100 tests, D's 1.90% lower paired cost than A comes with 6.17% higher tracking
+RMSE and 17.09% lower steering-rate RMS. This tradeoff is present before
+scheduling. All metrics are reconstructed from saved held-out evaluations;
+no new rollout or tuning query is required. Reproduce with
+`python code/scripts/analyze_tracking_constant_gains.py`.
+
 Latest deployment analysis: [continuous driving with frozen learned catalogues](docs/analysis/continuous_driving/report.md).
 All 2,520 drives complete and pass numerical resolution checks. D has no resolved
 cost advantage over E and has higher paired cost than A on these routes.
