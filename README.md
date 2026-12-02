@@ -3,6 +3,13 @@
 Research repository for online fleet-assisted calibration of trajectory-tracking
 controller gains. Earlier LQI experiments remain archived.
 
+Prepared next experiment: [continuous driving with the 200-test catalogues](docs/tracking_continuous_200.md).
+Run `python code/scripts/tracking_continuous_200.py run --workers 3` on branch
+`experiment/tracking-continuous-200`. This simulates the four updated scheduled
+controllers on the original 360 cases (1,440 new drives), reusing factory and
+100-test outcomes. Checkpoints, per-case progress and paired reports are built
+in. The main study has not run; tests and a separate two-road smoke check pass.
+
 Latest budget analysis: [matched continuation to 200 tests](docs/analysis/budget_200/report.md).
 D reaches 92.28% near-reference context success versus A/B/E's
 85.07/87.91/86.30%. D's paired mean cost improves 4.14% from 100 to 200,
