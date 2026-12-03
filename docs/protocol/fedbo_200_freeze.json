@@ -1,0 +1,433 @@
+{
+  "protocol": "fedbo_200_paper_v1",
+  "freeze_date": "2026-12-03",
+  "budget_per_client": 200,
+  "beta_bo": 0.5,
+  "methods": [
+    "A",
+    "B",
+    "D",
+    "E"
+  ],
+  "clients": 9,
+  "programmes": [
+    10100,
+    10101,
+    10102,
+    10103,
+    10104,
+    10105,
+    10106,
+    10107,
+    10108,
+    10109
+  ],
+  "contexts": 18,
+  "gain_candidates": 1292,
+  "primary_context_denominator": "Distinct contexts in the first 24 assignments, fixed at every evaluated budget; client means within programme, then programme mean.",
+  "primary_sharing_comparison": "D versus E; all methods retain paid peer-gain verification.",
+  "budget_signature": "4aa83ee553442aa2d3804a977a4170027ab6d6f8836c03464e6d187cccd3f553",
+  "driving_signature": "17cfcc208ee935fa00d4b437980f5554c2e13d06ca3f871c11b8924ad8267eea",
+  "source_commits": {
+    "budget_results": "263169dbfb70bdf7d934ca4c1836a09af3429d96",
+    "budget_analysis": "2d42068d01a81ab6f48ed0f0aa344b0a2f07b3ba",
+    "driving_results": "b342bfb74d1444fbc2444b20c19cded7a52fc63c",
+    "driving_analysis": "03b80ca7fb114b2a67eb88e938976ba7c4273a81"
+  },
+  "stopping_interpretation": "Finite 200-test cap with diminishing late-budget returns; no convergence or globally optimal controller claim.",
+  "study_status": "Examined development/continuation cohort; not fresh independent confirmation.",
+  "driving": {
+    "duration_s": 180,
+    "cases": 360,
+    "new_drives": 1440,
+    "reused_drives": 1800,
+    "learning_during_driving": false,
+    "scheduler": "Original 0.5 s context updates, 5 s preview, speed/log-frequency interpolation and 0.5 s gain filter."
+  },
+  "locked_files": {
+    "code/config/runs/tracking_ab_small_bonus.json": {
+      "sha256": "228bae02b261a0f20e00d5304cdb3eee99f93c110217593b16a882f6c6e67890",
+      "normalize_crlf": true
+    },
+    "code/config/runs/tracking_budget_200.json": {
+      "sha256": "ae9261be7bb7f75ce1f47c3d36ac5fe677c9aba7828e728c2ef549b3939b682b",
+      "normalize_crlf": true
+    },
+    "code/config/runs/tracking_budget_extension.json": {
+      "sha256": "eb61a54de77919b9532e95c4c03b86e380f8b76a357229294661a82c9628dc9e",
+      "normalize_crlf": true
+    },
+    "code/config/runs/tracking_communication.json": {
+      "sha256": "2a254abe4e334ed08b00d24118a42665cad4fe40546e921949f8441863331674",
+      "normalize_crlf": true
+    },
+    "code/config/runs/tracking_continuous_200.json": {
+      "sha256": "e93c1a93002feded5a3672e43218cee9a965913a9f8349fcc522d087a16883ee",
+      "normalize_crlf": true
+    },
+    "code/config/runs/tracking_continuous_driving.json": {
+      "sha256": "9f3ea74ebd71df0f17541c75de0abe21cbc03c14de5d070b264c1381cd1ebfbc",
+      "normalize_crlf": true
+    },
+    "code/config/runs/tracking_delta_catalogue.json": {
+      "sha256": "46bc9429ea69980c8b7059f7cd155b106ad0e9d96f4bde92e8f879ce7eb70366",
+      "normalize_crlf": true
+    },
+    "code/config/runs/tracking_dense_gain.json": {
+      "sha256": "5d12a5e02087eeaab3a498916a17c14c7f7ee25bce182de2a2108078155bd190",
+      "normalize_crlf": true
+    },
+    "code/config/runs/tracking_diagnostic.json": {
+      "sha256": "9d276a278eb42cb4f08e377f67e81df3c6d308a6d0cb8f9f5dddcbc4a2718cbe",
+      "normalize_crlf": true
+    },
+    "code/config/runs/tracking_hierarchical.json": {
+      "sha256": "67bd73268ea0c9f0322cef495d0c32884a413666c7adc2b71d7bba1b2a22713f",
+      "normalize_crlf": true
+    },
+    "code/config/runs/tracking_peer_cost.json": {
+      "sha256": "53389f535f6d2448b32c4df867e3a5da4fd800ea0807e37ce915ca0a89418ee4",
+      "normalize_crlf": true
+    },
+    "code/config/runs/tracking_six_speed.json": {
+      "sha256": "0644d82ba428a55872cce143e6bf14cc5bee96d2bc241825f5d5e9b3dadb1bbf",
+      "normalize_crlf": true
+    },
+    "code/config/runs/tracking_six_speed_small_bonus.json": {
+      "sha256": "92a8546532ea35d03d3a288139adc634d015a58851ffea01f1dc5335af79d758",
+      "normalize_crlf": true
+    },
+    "code/config/runs/tracking_six_speed_zero_bonus.json": {
+      "sha256": "fb2a8a3d018c43aac2bfc007bb9ef5e492328af7bf242d9d34d3b42d2c49c8ec",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_budget_200_v1/budget_changes.csv": {
+      "sha256": "28808d3020dfc577d0af2a1be0e92bce84ef469e029968b2b157be96bbd8db10",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_budget_200_v1/budget_summary.csv": {
+      "sha256": "e70b511c573b6796444e98a93fe99a7cfe5a0a3f49eb143c3a969d1987e7a4be",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_budget_200_v1/client_outcomes.csv": {
+      "sha256": "479098c7aec7dc451240880513ada327c073f1143880d4ce99ebdc217c354dc0",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_budget_200_v1/communication_and_query_allocation.csv": {
+      "sha256": "f7ec64109633e1c0169401d57deedb2f25132a301a8ffcc6d4975f340f296540",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_budget_200_v1/completion.json": {
+      "sha256": "e8229960c94d51b3ec7a4d45efb7072cef5ec56032ac585191800d26b61a2fa3",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_budget_200_v1/empirical_references.csv": {
+      "sha256": "24459b0eda4e50361c8e112948d842b36acaa951fd7d89e62e2c72fc45b21d5a",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_budget_200_v1/paired_comparisons.csv": {
+      "sha256": "a335747746312e41670e4e321083f1fa5f42ac55a97437f26e8ce3514ec53757",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_budget_200_v1/recovery_verification.json": {
+      "sha256": "9369f242245ea4b04ff2ba83468f65edfc1f6366edcea18530fdbfc3ceb81a7e",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_budget_200_v1/run_manifest.json": {
+      "sha256": "2d1c0cfda6e6664ba9b0ae3b59b380cbd32588d281b98fc10bb06d1d51baf1e1",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_budget_200_v1/verification.json": {
+      "sha256": "b3a902998601b4f86daa3939b879475aaff523de434046adc0b94f00acaa6280",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_continuous_200_v1/completion.json": {
+      "sha256": "d57bf09e82fea5e3aa199b2f1ec6142641bb2f087c0ad0e5ffb5dbbb31156285",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_continuous_200_v1/outcomes.csv": {
+      "sha256": "8e23f6f1978403af14ded1d69da4ab09228805acb61d4a3b2b34fbe0092764d8",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_continuous_200_v1/paired_comparisons.csv": {
+      "sha256": "b12dd6dfb91067418ce0795fc7ce9fbba4121df68a75f62082428475ef93b453",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_continuous_200_v1/readout.json": {
+      "sha256": "f2afe54eb7da6caf1b213602bcf3cb1e5a3adc945b374dca5b4d530be9ad16cd",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_continuous_200_v1/references.npz": {
+      "sha256": "a90b1dbbd25320b156af4131d449954dc2c0029bcbb7ca02f4c37bfefbfcbfe7",
+      "normalize_crlf": false
+    },
+    "code/results/tracking_continuous_200_v1/run_manifest.json": {
+      "sha256": "304dba494731e5ead2b4b50bf9801f4d676d90afc115ca8c5861c19a0863295d",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_continuous_200_v1/runs/10100_00_road_bends_0.json": {
+      "sha256": "5901875c88a5ed513a32a88434bc912221bfc56b4e626e85f955c7b09df084bd",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_continuous_200_v1/runs/10100_00_road_lane_changes_0.json": {
+      "sha256": "d05daacf6b067bd8f92602c1721cb380ba7e2eeefb4927c71dac1d25690d7efd",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_continuous_200_v1/summary.csv": {
+      "sha256": "6297eadd615f40af2088119e3f68a496a67317902507c6d4fcf786a5a33a06ea",
+      "normalize_crlf": true
+    },
+    "code/results/tracking_continuous_200_v1/traces/10100_00_road_bends_0.npz": {
+      "sha256": "981b0a5c67aa12387c149bc5c3e64f86e584f2437a966ae37dbbb5f95f88e75e",
+      "normalize_crlf": false
+    },
+    "code/results/tracking_continuous_200_v1/traces/10100_00_road_lane_changes_0.npz": {
+      "sha256": "3a00a4760affed23a81a6c4feda73f491332de537d12e46eaeba57c1d47a1033",
+      "normalize_crlf": false
+    },
+    "code/results/tracking_continuous_200_v1/verification.json": {
+      "sha256": "048a667ee5aa97326fe9b3c8babbd0b4968889551e4be050828b41ac40844e8f",
+      "normalize_crlf": true
+    },
+    "code/scripts/analyze_tracking_gain_domain.py": {
+      "sha256": "7f06e7226beea69bcde1e6f9f6b0ef3e2fdc133e8dc345e32465ffe7c1699cca",
+      "normalize_crlf": true
+    },
+    "code/scripts/tracking_ab_small_bonus.py": {
+      "sha256": "664034a77d04bc72c9e19299fd5a3c0b1721aa5f5fcf58eace72ed1266e09720",
+      "normalize_crlf": true
+    },
+    "code/scripts/tracking_budget_200.py": {
+      "sha256": "61c498ce47c27bb9168dbe241342d864fc6e17e8b2a5da167a76da5ede866561",
+      "normalize_crlf": true
+    },
+    "code/scripts/tracking_budget_extension.py": {
+      "sha256": "e15a61d447a15f4e56d096af2d5d3c340f297022c94c4856f8e95d9f064b629b",
+      "normalize_crlf": true
+    },
+    "code/scripts/tracking_communication.py": {
+      "sha256": "53ada7668dd80169a3b8b701df6db29c3659d261d7e53d8f1a127b317878c4a9",
+      "normalize_crlf": true
+    },
+    "code/scripts/tracking_continuous_200.py": {
+      "sha256": "5fa65575a9f62bc65e337831f3ac2294bf48850b4a1bacafe6472ba99ac496fa",
+      "normalize_crlf": true
+    },
+    "code/scripts/tracking_continuous_driving.py": {
+      "sha256": "246b29a5b3aa86807094d1cbe5b89bc08fdeeff7481d7d1191c7706a428fa871",
+      "normalize_crlf": true
+    },
+    "code/scripts/tracking_delta_catalogue.py": {
+      "sha256": "f49236fd19ed73e640ff82bf5571fc71831b0d99301c721c26257049c75fb015",
+      "normalize_crlf": true
+    },
+    "code/scripts/tracking_dense_gain.py": {
+      "sha256": "50156d30d9a29a04e3be76dec1084bf04d45a21a6098ad1a3c0df7c09f869e60",
+      "normalize_crlf": true
+    },
+    "code/scripts/tracking_six_speed.py": {
+      "sha256": "a90380a55c5a1a10bdce8a4ce7ab6b996a29bfe0b84ed7a3702378c6b33eaad3",
+      "normalize_crlf": true
+    },
+    "code/scripts/tracking_six_speed_small_bonus.py": {
+      "sha256": "8211a11818b8066537642d6ebb06534022232133b6224f512a10dbef12618c03",
+      "normalize_crlf": true
+    },
+    "code/scripts/tracking_six_speed_zero_bonus.py": {
+      "sha256": "cb1693b09674a8776bf76e40ea341058d939385bf36ed767992f9b16037a24da",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_ab_small_bonus.py": {
+      "sha256": "475d2df2688ad9fc797dce1e76c2cd95ab3ea17fcb935322393b9b52ec0fff0a",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_ab_small_bonus_report.py": {
+      "sha256": "b9b680df69aa1f35b958c449d697b76d5963193bfe6912778f359aa699dfffc5",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_budget.py": {
+      "sha256": "6ff3b96eb4ee3066756b2e65ca834eb2517b588d9b95341c4c093bf4ffb4e1bc",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_budget_200.py": {
+      "sha256": "41219d2972399320b00c3382064e3ace1ae8a502566ab9c6dc21fb5ab68394af",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_budget_200_report.py": {
+      "sha256": "18b6cf8f6ae53acd69bb832190a4d45cc1c55154a8faedd87f9f154e90c4a654",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_budget_extension.py": {
+      "sha256": "62e2abe498c6637fbcae1053853f6744d995eb97c66a735775a54de7e7c030f7",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_budget_extension_report.py": {
+      "sha256": "51c4671ed71e19ba5fc59901772b2ac5b1d02f962007625aaee0c87078e414ac",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_communication.py": {
+      "sha256": "8c956b8f550a97ffaff2546bb12df53aa2f5c6429ac00ff44a146ac6731933eb",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_communication_audit.py": {
+      "sha256": "bab67c4ccce448ff530728b51bf2c41d416602f248fb1a80d09f6dd17d02272d",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_communication_report.py": {
+      "sha256": "a1b3700fba9c60fd6f40fc5b6e2c71bcb93f5dc3e045eb059c549dd16f4e6d44",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_communication_wire.py": {
+      "sha256": "b22957f6ea4f57cbff242e4f012ced067194fc522c40c8a063d3443aeb9dddd3",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_confirmation.py": {
+      "sha256": "1e264eca1f7db7ccef88448ae4b58421229eb29938b5ba7cc1e520e9fe777552",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_context.py": {
+      "sha256": "efb18608a8fac898703507a064dc1e50dbf55b0f3f4801bf72edb52a76e095b4",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_continuous_200.py": {
+      "sha256": "9533b18ed8c25722d1cd8e81a715c2c494e0440366a280ab4cdbff3cdc909605",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_continuous_200_report.py": {
+      "sha256": "559bad332fd6609b65aeab2f785fc35b8e255778422e06d1c44534acde3d8313",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_continuous_reference.py": {
+      "sha256": "a29e5a744e1580fda6e22c9c1efea5b396cbd972c5de5f542cc1c3046446ecff",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_continuous_report.py": {
+      "sha256": "031ece50ae602e31f922e22c616dd854f0317454b9bda3b981c828bd6391d47b",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_continuous_simulation.py": {
+      "sha256": "a8dc6b8b895c604f1cdb0f382fa720638a2ab9eb74df5d649e0ad610d18c209c",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_delta_audit.py": {
+      "sha256": "c9ecc4a8c1e154d9a9b37436211cb82c3d0fc1ae74da06c7954cdbd89cc23e9a",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_delta_cache.py": {
+      "sha256": "92c2fdc6c2df8a695fa859bd8223b1532330b59d18f6a76478a4d72c9bf6f4c0",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_delta_catalogue.py": {
+      "sha256": "af38f4fcd5070b9065c196d9f625825a02b7c0d9b89af647aa20966304a2d085",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_delta_report.py": {
+      "sha256": "b43f04864249192aba792c106b71e93005281f60c3a23ac73db87897dd15af45",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_delta_wire.py": {
+      "sha256": "b5a16b8d0cd93e378dd785f7a2c27f8362926c892ffbde2c987fba5fdfd50123",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_dense_gain.py": {
+      "sha256": "e760bdbcb3257f2de9eb552ddfaec1515e0da60d7579c0eaf011eed5a61db21b",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_dense_gain_check.py": {
+      "sha256": "44050507f137bcfa530ddbdd5dc7fa65531a8ac054af349de79cf685d82a8e93",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_dense_gain_report.py": {
+      "sha256": "ea7a4b8f7a5fa73fc6ee149a99f13ab965490bb3f24e0744bbdbab1b7a73a09e",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_hierarchical.py": {
+      "sha256": "055055aaafab488e93a9a0a6d5e98ac854bc73fd39d312014dd3bc399a7526d8",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_kernel_features.py": {
+      "sha256": "39dfd0f29b640d5b133b5e3de9ab1a6e3e74adf54160804191ef9e6a008673f4",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_online.py": {
+      "sha256": "c5655d9f92bc325045506d5abfcc909c8525625bb59d5af6812f9150fc48d256",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_online_lcb.py": {
+      "sha256": "c5f59f99dce1a63646d94593448212ea355630bc3e9cc97302ba2b974312582b",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_peer_cost.py": {
+      "sha256": "de0929d915e3b0862117d1d5b7f1257ea1bd724ba2e54c053ffe4cdcceee12ac",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_reference/__init__.py": {
+      "sha256": "853f21f84cb76228ccebbd57a5ba911b0a9da52c6c63fa6f562c8c7a853ffffa",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_reference/cfl_controller.py": {
+      "sha256": "0bd2eafdb5e628a2a854acad7ddababffd99fd5ddcdf425a9b76a515c3bf820e",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_reference/cfl_dynamics.py": {
+      "sha256": "48b97a04a503d30016b0eb37799bfbf7c668dff116c7a093e12b21c822ee67df",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_reference/cfl_trajectories.py": {
+      "sha256": "fc0e67ff5d6e5c089ce7ecd2ee1fa30f9c261d3a4691c735609316b4ffc62a56",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_six_speed.py": {
+      "sha256": "408d319e022aef4c687bc6d73d9677ba26e9bee6560f642791680e52b174162a",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_six_speed_report.py": {
+      "sha256": "6c258d8b2c6d39930a995bc97191ddd2f0e800428f0cbd78aa598eacd6520ff7",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_six_speed_small_bonus.py": {
+      "sha256": "33ba5bbcfce34202d7c5abeb8d6064ad42b71fa8c44fc960847f1db3ce2c9af2",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_six_speed_small_bonus_report.py": {
+      "sha256": "f99cc6b3383463eb0b08fe8f89b72e73d724064ecb3dac3980f4ee615a1542f9",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_six_speed_zero_bonus.py": {
+      "sha256": "9648c586947f0e5b355f69ca1777512fd67fd6da50e2bdd5e846a1cf51ae58d9",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_six_speed_zero_bonus_report.py": {
+      "sha256": "e9b3efd98e4cf2db35c577c3aabf728b27a1cea39c9a496e45589ea1a8028106",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_spectral.py": {
+      "sha256": "3f7e8e7ec0b3c009ecf6c48b6eb920fcf1bbe60b9011d7f47a5e4550eb25371d",
+      "normalize_crlf": true
+    },
+    "code/src/tracking_task.py": {
+      "sha256": "8d2fe944db07e295be78e326578108d8062d2aeddc42c099f46fc00a42ecb555",
+      "normalize_crlf": true
+    },
+    "docs/analysis/budget_200/failure_windows.csv": {
+      "sha256": "f2ec06d29a18ae9790c9decb118587be2219f295ca7f00d88691cf6feb530a9d",
+      "normalize_crlf": true
+    },
+    "docs/analysis/budget_200/physical_outcome_verification.json": {
+      "sha256": "35d58dd9d6c93887558376f2c5460921cf54c02bc47acc76c0ef47db357043fe",
+      "normalize_crlf": true
+    },
+    "docs/analysis/continuous_200/programme_effects.csv": {
+      "sha256": "22a54ada66b07db6763bb4a18b1d171f646cca38862b59efe9791dbe16b0d9d6",
+      "normalize_crlf": true
+    },
+    "docs/analysis/continuous_200/route_comparisons.csv": {
+      "sha256": "9d19a9e817c8463c94403558d28c325f367d2cabe96945908995b973d0ccfd40",
+      "normalize_crlf": true
+    },
+    "docs/analysis/continuous_200/verification.json": {
+      "sha256": "90f57539026dead1ad39ff20716605d0144de80597af9d32f59574dac26de498",
+      "normalize_crlf": true
+    }
+  }
+}

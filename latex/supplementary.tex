@@ -1,271 +1,131 @@
 \documentclass[11pt]{article}
-
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,bm}
-\usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage{times}\usepackage{xcolor}\newcommand{\MGrev}[1]{#1}\definecolor{MGpurple}{RGB}{0,0,0}\newcommand{\MGnew}[1]{#1}
-\usepackage{url}
-
-\definecolor{JWgreen}{RGB}{0,0,0}\newcommand{\JWrev}[1]{#1}
-
-\newcommand{\calD}{\mathcal{D}}
-\newcommand{\Nfive}{N_{5\%}}
-\newcommand{\distdyn}{d^{\mathrm{dyn}}}
-\newcommand{\figurepdf}[2]{%
-    \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{%
-        \fbox{\parbox[c][3.4cm][c]{#1}{\centering\small
-        \textbf{PDF FIGURE PENDING}\\[1.5mm]\texttt{#2}}}}%
-}
-
+\usepackage{amsmath,amssymb,bm,booktabs,graphicx,url,natbib,iftex}
+\ifPDFTeX
+  \usepackage{times}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes-regular.otf}[
+    BoldFont=texgyretermes-bold.otf,
+    ItalicFont=texgyretermes-italic.otf,
+    BoldItalicFont=texgyretermes-bolditalic.otf]
+\fi
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\theequation}{S\arabic{equation}}
-
-\title{Supplementary Material: \JWrev{Fleet-Informed Bayesian Optimization for Controller Calibration across Heterogeneous Systems}}
+\title{Supplementary Material: Fleet-Assisted Bayesian Optimization for Trajectory-Tracking Controller Calibration}
 \author{Jakob Weber \and Markus Gurtner \and Adrian Trachte \and Andreas Kugi}
 \date{}
-
 \begin{document}
 \maketitle
+This supplement records implementation settings and supporting diagnostics for the frozen 200-test trajectory-tracking study. The main manuscript is self-contained with respect to the primary comparisons.
 
-This document contains implementation and robustness details that are intentionally kept outside the L4DC main submission to preserve the ten-page main-text budget. The main paper is self-contained with respect to its claims and conclusions.
-
-\section{Detailed LQI Parameterization}
-
-\MGnew{For linear-quadratic integral (LQI) yaw-rate tracking, the identified two-state model} uses $\mathbf{x}=[\beta,r]^\top$ and is augmented by the integral tracking error
+\section{Plant, Controller and Episode Score}
+All clients use the same compact vehicle. Mass is 1220\,kg and yaw inertia is $1500\,\mathrm{kg\,m^2}$. Front and rear axle distances are 1.05 and 1.45\,m, the friction coefficient is .9, and gravity is $9.81\,\mathrm{m/s^2}$. The state is $[X,Y,\psi,v_x,v_y,r]^\top$. Front and rear lateral tire coefficients $(B,C,E)$ are $(9,1.27,.93)$ and $(10,1.27,.93)$. With the implementation's tire-slip sign convention, the lateral force is
 \begin{equation}
- z_{k+1}=z_k+T_s(r_k^{\rm ref}-r_k).
+ F_{y,a}=-\mu F_{z,a}\sin\!\left(C_a\arctan\left[B_a\alpha_a(1-E_a)+E_a\arctan(B_a\alpha_a)\right]\right),
+ \quad a\in\{f,r\}.
 \end{equation}
-With $\mathbf{x}_k^a=[\mathbf{x}_k^\top,z_k]^\top$, the fixed scale vector is
+Static normal loads use the axle geometry. Requested longitudinal force is allocated by axle load, and front/rear force pairs are projected onto their friction circles before rotating the front forces into the body frame. Position kinematics and rigid-body planar force/moment dynamics evolve the six states. Tire slip is clipped at $25^\circ$ and an effective longitudinal-speed floor of 1\,m/s is used.
+
+For reference pose $(X_r,Y_r,\psi_r)$, the signed errors are
 \begin{equation}
- \mathbf{s}=[0.053229,\,0.575573,\,0.139862]^\top,
+ \begin{split}
+ e_x&=\cos\psi_r(X_r-X)+\sin\psi_r(Y_r-Y),\\
+ e_y&=-\sin\psi_r(X_r-X)+\cos\psi_r(Y_r-Y),\qquad
+ e_\psi=\operatorname{wrap}(\psi_r-\psi).
+ \end{split}
 \end{equation}
-and the LQI penalties are
+The controller uses noisy state measurements. Independent Gaussian position noise has standard deviation .02\,m in each coordinate. Heading and yaw-rate noise have standard deviations .001\,rad and .001\,rad/s, and longitudinal-speed noise has standard deviation .05\,m/s. Lateral-velocity noise is zero. The score uses simulated physical errors. The longitudinal command is $a_x=e_x+.1(v_r-\tilde v_x)$, clipped to $[-6,3]\,\mathrm{m/s^2}$.
+
+Let $b=K_y\tilde e_y+K_\psi\tilde e_\psi+K_r(r_r-\tilde r)$. The exact steering limiting sequence is
+\begin{align}
+ \delta_k^*&=\operatorname{clip}\!\left(\operatorname{clip}(b,-\delta_{\max},\delta_{\max})+
+          \arctan((l_f+l_r)\kappa_r),-\delta_{\max},\delta_{\max}\right),\\
+ \delta_k&=\delta_{k-1}+\operatorname{clip}(\delta_k^*-\delta_{k-1},-T_s\dot\delta_{\max},T_s\dot\delta_{\max}),
+\end{align}
+with $\delta_{\max}=12^\circ$, $\dot\delta_{\max}=300^\circ/\mathrm s$, $T_s=.05$\,s and initial steering zero. The tunable quantities are these direct physical gains, rather than LQI design weights or parameters of a velocity-normalized feedback law.
+
+Calibration references have 25\,s duration and demand $a_y^{\mathrm{ref}}=2.5w(t)\sin(2\pi ft)$, where the smooth envelope starts at 2\,s, ends at 22\,s and has two-second ramps. Curvature is $a_y^{\mathrm{ref}}/v^2$. The reference pose is integrated from prescribed speed and curvature. The primary grid crosses six speeds from 20 to 30\,m/s in 2\,m/s steps with frequencies $.1,.3,.6$\,Hz.
+
+For an episode with $M$ control intervals, tracking RMSE uses $M+1$ state samples. Applied steering-rate RMS uses the $M$ control increments, including the first increment from zero steering. Steering-angle RMS is saved separately. Completion, state-constraint feasibility and integration resolution are distinct flags. Constraint violations detected between controller updates remain failures even if later recovered. Numeric-guard termination has no whole-drive score. Only eligible $\log J$ values enter calibration cost regression; every request, including a failure, consumes budget.
+
+RK4 refinement uses 1, 2, 4 and 8 substeps. The controller is evaluated once per .05\,s and held throughout all stages/substeps. Consecutive resolutions must agree in completion, feasibility and failure classification, and in RMSE, rate RMS, peak lateral error, sideslip, speed error and lateral acceleration under $10^{-5}+10^{-3}\max(|q|,10^{-3})$ for each statistic $q$. A matching terminated trajectory remains ineligible.
+
+\section{GP, Eligibility and Acquisition Settings}
+The public input is $z=[z_y,z_\psi,z_r,z_v,z_f]$. Log-gain coordinates use $(\log_{10}(K_j/K_{0,j})+1)/2$, with $K_0=[.005,.1,.1]$. Speed is $(v-20)/10$ and frequency is $(\log f-\log .1)/(\log .6-\log .1)$. The expanded public pool includes $K_y$ values beyond the original normalization box; this coordinate is not clipped. Exact coordinate extrema are bound by the archived pool fingerprint, rather than by a new continuous search domain.
+
+For D/E the kernel is
 \begin{equation}
- \mathbf Q(\boldsymbol{\xi})
- =\operatorname{diag}\!\left(
- \frac{10^{\xi_1}}{s_1^2},
- \frac{10^{\xi_2}}{s_2^2},
- \frac{10^{\xi_3}}{s_3^2}\right),
- \qquad \mathbf R=1.
+ k(z,z')=\sigma_f^2(1+\sqrt5d+5d^2/3)e^{-\sqrt5d}+.25,\quad
+ d^2=\sum_j((z_j-z'_j)/\ell_j)^2,
 \end{equation}
-The scales were fixed \MGnew{before the confirmatory Bayesian optimization (BO) study} from representative nominal closed-loop trajectories and were not tuned per vehicle family.
+with $\ell=[.3,.3,.3,1,.5]$ and $\sigma_f=1$. Log-cost observation noise has standard deviation .05, with numerical diagonal jitter $10^{-9}$. D averages components with sharing fractions $\{0,.25,.5,.75,.95,1\}$ and initially equal weights. Conditional moments are mixed using
+\begin{equation}
+ \mu=\sum_\rho w_\rho\mu_\rho,\qquad
+ s^2=\sum_\rho w_\rho\big[s_\rho^2+(\mu_\rho-\mu)^2\big],
+ \qquad w_\rho\propto p(\rho)p(y\mid\rho).
+\end{equation}
+The active dictionary consists of all unique eligible paid inputs. Whitening the exact kernel matrix on this support permits the Gaussian information-form implementation. The residual conditional variance outside the support is retained. The final communication implementation delivers eligible scalar records and input identifiers; an equivalent sufficient-statistic construction does not establish that the recorded implementation protects those observations.
 
-\section{Bayesian-Optimization Implementation}
+A/B optimize five GP length scales and amplitude after four additional eligible observations, with bounds $[.08,2]$ and $[.1,3]$, respectively. L-BFGS-B uses at most 35 iterations and one restart in addition to the current fitted parameters. B's mean has 64 data-independent Mat\'ern random features and an intercept, feature seed 314159, and ridge coefficient .02. The mean is fitted locally before the residual GP. A's prior mean is zero.
 
-Table~\ref{tab:bo_implementation} summarizes the BO settings used throughout the held-out study.
+All methods use the local eligibility estimate
+\begin{equation}
+ \hat p(z)=\frac{2\cdot .5+\sum_{n\in\mathcal D_i}w(z,z_n)e_n}
+                 {2+\sum_{n\in\mathcal D_i}w(z,z_n)},
+\end{equation}
+where $w$ is the fixed Mat\'ern-$5/2$ correlation without a constant term and every local test contributes its binary outcome. The acquisition minimizes $\mu-.5s-\log\max(\hat p,10^{-6})$. It excludes gains already tested by that client in the assigned context. Ties use the frozen seeded rule. A peer verification has priority over acquisition and is never adopted without a receiving-client test.
 
-\begin{table}[h]
+The identifiers A/B/D/E retain the archived mapping. Method C belonged to an earlier parameter-sharing pilot and is outside this matched final comparison. Earlier approximate-kernel and exploration settings are development studies, not extra final experimental arms. Each final method maintains its own histories, gain catalogue and communication cache.
+
+\section{Reference Selection, Context Denominators and Uncertainty}
+The offline reference is selected from 1,292 public candidates using two archived calibration repeats per context (46,512 candidate/context/repeat observations). It is then scored on the same four held-out noise repeats as the selected recommendations. The workers cannot read this bank. The reference comparison is empirical and finite-pool.
+
+The primary context set is each client's distinct contexts in its original 24 assignments. Across the 90 client/programme combinations its mean size is approximately 13.83; it is not a fixed set of 24 distinct contexts. The set remains unchanged at all budget checkpoints. Averaging success within each client and then programme gives equal client/programme weight. The all-18-context statistic is separate. Missing and ineligible recommendations remain zero in quality coverage. Conditional cost summaries require complete eligible policies, and comparisons use common policies with the denominator recorded.
+
+Intervals resample whole programme clusters, preserving dependence among their nine clients. Driving additionally retains both roads and both noise repeats within a programme. Twenty thousand bootstrap draws are used. Relative driving effects primarily compare pooled paired case means. The mean of programme-specific percentage effects remains a secondary estimator. No formal tracking-equivalence margin was fixed or tested. The study continues an examined cohort and is not independent confirmation.
+
+At 200 tests, D's full-grid near-reference success is 92.59\%, versus 86.79\% for E. Primary-set complete eligibility is 88/89/88/84 out of 90 for A/B/D/E, whereas full-grid complete eligibility is 88/88/88/84. Average context quality, whole-catalogue eligibility and whole-catalogue near-reference quality are different quantities.
+
+\section{Continuous References and Gain Scheduling}
+Both exact stored planned-reference arrays are reused for every method and budget. Bends contain five smooth left/right/S-bend events. Lane-change references use ten smooth lateral-position steps of $\pm3.5$\,m, including short double changes. Their curvature follows the derivatives of prescribed position and speed. Planned speed is $v(t)=25-5\cos(2\pi t/P)$\,m/s, with periods 120 and 150\,s for bends and lane changes. Drives last 180\,s plus five seconds of straight preview. Planned demand respects the archived reference-geometry audit.
+
+The frequency descriptor uses planned lateral demand $q=v^2\kappa$ in a five-second preview:
+\begin{equation}
+ d=\frac{\operatorname{RMS}(\dot q)}
+          {2\pi\max(\operatorname{RMS}(q),10^{-30})}.
+\end{equation}
+This reference-demand descriptor is not a measured plant parameter or a guaranteed physical road oscillation frequency. A fixed reference-only calibration maps its sinusoidal anchors to the training frequency labels. Every .5\,s the mapped value is projected onto $[.1,.6]$\,Hz. Windows with RMS demand below $.1\,\mathrm{m/s^2}$ retain the previous frequency, initialized to .1\,Hz. Speed/log-frequency interpolation weights are convex and identical across methods. Actual gains are filtered every controller tick with time constant .5\,s, initialized at the factory controller. Missing corners use factory gains. The gain schedule does not use road scores or measured tracking errors.
+
+\begin{figure}[htbp]
 \centering
-\caption{BO implementation used in the held-out study.}
-\label{tab:bo_implementation}
-\begin{tabular}{@{}ll@{}}
-\toprule
-Quantity & Setting\\
-\midrule
-Search box & $[-3,3]^3$\\
-Local initialization & 2 Sobol points\\
-Acquisition & \MGnew{Expected improvement (EI), minimization}\\
-EI exploration margin & $0.01$\\
-EI candidate set & 256 Sobol points\\
-Output scaling & $J_i/J_i^{\rm base}$\\
-Source weighting floor & $0.02$\\
-\MGnew{Gaussian process (GP) kernel} & Constant $\times$ Mat\'ern-$5/2$\\
-GP length scale & \JWrev{$\boldsymbol{\ell}_0=[0.3,\,0.3,\,0.3]^\top$}, bounds $[0.05,3]^3$\\
-GP base noise $\alpha_0$ & $10^{-4}$\\
-GP optimizer restarts & 2\\
-Infeasible penalty & $3.0$ in normalized units\\
-Baseline $\boldsymbol{\xi}^{\rm base}$ & $[0,\,0.30103,\,0.30103]^\top$\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-At target evaluation $n$, expected improvement is maximized over the fixed 256-point Sobol candidate set. For dynamics-weighted transfer, source-record noise is scaled as
-\begin{equation}
- \alpha_{ij}=\frac{\alpha_0}{\max(s_{ij},0.02)}.
-\end{equation}
-
-\paragraph{RGPE transfer baseline.}
-\MGnew{The ranking-weighted Gaussian process ensemble (RGPE) was added after the original confirmatory analysis as a literature comparator. It reuses} the frozen 20 fleet realizations, mature source histories, target systems, local budget, candidate set, and \JWrev{evaluation protocol}. It uses the same 25 historical evaluations per source and the same target evaluation budget, but fits one task-standardized GP per source system rather than pooling the observations. All RGPE task GPs use the same constant-times-Mat\'ern-$5/2$ kernel family, initial length scale, and length-scale bounds as the pooled surrogates in Table~\ref{tab:bo_implementation}. A target GP is refit after each local evaluation. At every BO round, 256 joint posterior samples are used to compute pairwise ranking loss \MGnew{on the observed target points. The target model is scored} by leave-one-out prediction using its fitted hyperparameters. A model's ensemble weight is the fraction of posterior samples for which it attains the minimum ranking loss. Following the RGPE dilution safeguard, a source is discarded when its median sampled loss exceeds the 95th percentile of target-model loss. The ensemble moments are
-\begin{equation}
- \mu_{\rm RGPE}(\boldsymbol\xi)=\sum_q w_q\mu_q(\boldsymbol\xi),
- \qquad
- \sigma_{\rm RGPE}^2(\boldsymbol\xi)=\sum_q w_q^2\sigma_q^2(\boldsymbol\xi),
-\end{equation}
-and expected improvement is evaluated on the same 256-point candidate set as the other methods.
-
-\section{Vehicle Model, Fleet Generation, and Identification}
-
-The continuous-time linear control-design model is
-\begin{equation}
- \dot{\mathbf{x}}=\mathbf A\mathbf x+\mathbf B\delta,
-\end{equation}
-with
-\begin{equation}
-\mathbf{A}=\begin{bmatrix}
--\dfrac{C_f+C_r}{mU} & \dfrac{-aC_f+bC_r}{mU^2}-1\\[2mm]
-\dfrac{-aC_f+bC_r}{I_z} & -\dfrac{a^2C_f+b^2C_r}{I_zU}
-\end{bmatrix},
-\qquad
-\mathbf{B}=\begin{bmatrix}\dfrac{C_f}{mU}\\[2mm]\dfrac{aC_f}{I_z}\end{bmatrix}.
-\end{equation}
-The model is discretized by zero-order hold with $T_s=0.05$\,s.
-
-Controller candidates are evaluated on a nonlinear lateral plant. The slip angles are
-\begin{equation}
- \alpha_f=\delta-\beta-\frac{ar}{U},
- \qquad
- \alpha_r=-\beta+\frac{br}{U},
-\end{equation}
-and the tire forces are
-\begin{equation}
- \MGnew{F_{y,\chi}=\mu F_{z,\chi}\tanh\!\left(\frac{C_\chi\alpha_\chi}{\mu F_{z,\chi}}\right),}
- \qquad \MGnew{\chi\in\{f,r\},}
-\end{equation}
-with static axle loads $F_{z,f}=mgb/(a+b)$ and $F_{z,r}=mga/(a+b)$. The nonlinear states evolve as
-\begin{equation}
- \dot\beta=\frac{F_{y,f}+F_{y,r}}{mU}-r,
- \qquad
- \dot r=\frac{aF_{y,f}-bF_{y,r}}{I_z}.
-\end{equation}
-
-The vehicle-family prototypes and common simulation parameters are summarized in Table~\ref{tab:vehicle_prototypes}.
-\begin{table}[h]
-\centering
-\caption{Vehicle-family prototypes and common simulation parameters.}
-\label{tab:vehicle_prototypes}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Parameter & Nominal & Payload & Tire-degraded\\
-\midrule
-$m$ [kg] & 1500 & 1800 & 1500\\
-$I_z$ [$\mathrm{kg\,m^2}$] & 2700 & 3375 & 2700\\
-$a$ [m] & 1.25 & 1.25 & 1.25\\
-$b$ [m] & 1.35 & 1.35 & 1.35\\
-$C_f$ [$\mathrm{N/rad}$] & 80000 & 80000 & 60000\\
-$C_r$ [$\mathrm{N/rad}$] & 90000 & 90000 & 90000\\
-$U$ [m/s] & 15 & 15 & 15\\
-$T_s$ [s] & 0.05 & 0.05 & 0.05\\
-$\mu$ [-] & 1.0 & 1.0 & 1.0\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\MGrev{For each system, $m$, $I_z$, $C_f$, $C_r$, and $U$ receive independent uniform perturbations of up to $\pm2.5\%$. The geometric parameters $a$ and $b$ remain fixed.} Because the intended commissioning task assumes an already-deployable baseline controller, the generator permits resampling if that fixed baseline is infeasible, with at most 50 attempts. A deterministic replay of this admission check on the exact 20 confirmatory fleet seeds covered 600 system slots and required 600 candidate draws: all 600 first draws were feasible, so the observed rejection and slot-resampling fractions were both 0\%. Thus the admission rule did not condition the realized confirmatory parameter sample.
-
-\MGnew{The system-specific discrete model is estimated as}
-\begin{equation}
- \boldsymbol{\Theta}_i=[\mathbf A_{d,i}\;\mathbf B_{d,i}]\in\mathbb R^{2\times3},
- \qquad
- \textcolor{JWgreen}{\hat{\boldsymbol{\theta}}_i=\operatorname{vec}(\hat{\boldsymbol{\Theta}}_i^\top)\in\mathbb R^6},
-\end{equation}
-\MGnew{using matrix recursive least squares (RLS) with regressor} $[\mathbf x_k^\top,u_k]^\top$, nominal-model initialization, forgetting factor $\lambda=0.99$, and initial covariance $\mathbf P_0=\mathbf I_3$. \MGrev{The eight 6\,s identification episodes use fixed gains synthesized from the common nominal model at $\boldsymbol{\xi}^{\mathrm{base}}$, with the shared scales and $R=1$. These episodes precede BO and are excluded from its evaluation budget.} If $\mathbf D_i=\operatorname{diag}(\hat\sigma_{i,1}^2,\hat\sigma_{i,2}^2)$ contains the final row-wise innovation variances and $\mathbf P_i$ is the regressor covariance, the precision used for dynamics distance is
-\begin{equation}
- \hat{\mathbf W}_i=\operatorname{pinv}\!\left(\mathbf D_i\otimes\mathbf P_i\right).
-\end{equation}
-
-\section{Calibration Task and Held-Out Protocol}
-
-Every candidate is evaluated on three stochastic episodes for each of two lane-change half-durations, $T_{\rm lc}\in\{1,2\}$\,s. \JWrev{Simulations use no process noise. Measurements of sideslip and yaw rate contain independent zero-mean Gaussian noise with standard deviations $0.01$\,rad and $0.01$\,rad/s, respectively. Episode seeds are fixed per client and maneuver and reused across controller candidates and methods. Separate seeds are used for performance testing.} The 128-point calibration-landscape study was added post hoc after the dynamics-weighting null result as an exploratory mechanistic diagnostic. It uses the first five development-fleet realizations, selected by seed order rather than outcome, and the same six-episode calibration objective at every shared Sobol coordinate. Because only five fleets enter this analysis, fleet-level bootstrap intervals are treated as descriptive uncertainty summaries rather than confirmatory inference. \MGnew{The episode-averaged tracking cost is defined in Section 2.2 of the main paper.} The unfiltered reference is zero until $T_0=1$\,s, follows a positive sine lobe of duration $T_{\rm lc}$ and then a negative sine lobe of equal duration, with peak $r_{\max}=35^\circ/$s. A zero-phase first-order Butterworth filter with 1\,Hz cutoff smooths the waveform. Each episode lasts 6\,s. Feasibility requires successful LQI synthesis, $|\beta|\le6^\circ$, and \MGnew{steering-angle increments no larger than $0.2618$\,rad per simulation step, equivalent to approximately $300^\circ$/s.} \MGnew{These limits are checked after each simulated rollout. They do not provide a pre-execution safety guarantee.}
-
-Figure~\ref{fig:yaw_rate_references} shows the two filtered yaw-rate reference profiles used by the calibration task.
-
-\begin{figure}[h]
-\centering
-\figurepdf{0.62\textwidth}{figures/fig6_lane_change_reference.pdf}
-\caption{Yaw-rate references used for controller calibration.}
-\label{fig:yaw_rate_references}
+\includegraphics[width=.83\textwidth]{figures/fedbo200/context_frequency.pdf}
+\caption{Frozen projected reference-context frequency on both continuous roads. This exogenous descriptor is common to every method and budget and is not learned during driving.}
 \end{figure}
 
-Table~\ref{tab:heldout_protocol} summarizes the final held-out evaluation protocol.
-
-\begin{table}[h]
+\begin{figure}[htbp]
 \centering
-\caption{Final held-out evaluation protocol.}
-\label{tab:heldout_protocol}
-\begin{tabular}{@{}ll@{}}
-\toprule
-Quantity & Setting\\
-\midrule
-Source systems per realization & 30, 10 per family\\
-Held-out fleet realizations & 20\\
-Targets per realization & 6, 2 per family\\
-Source history per system & 25 independent-BO evaluations\\
-Warm-start history per target & 725 source observations\\
-Local Sobol initialization & 2 evaluations\\
-Maximum target budget & 12 evaluations\\
-Pre-specified methods & independent / global / dynamics-weighted\\
-Post-hoc transfer baseline & RGPE\\
-Primary metric & restricted mean $\Nfive$\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-For the source-maturity sensitivity study, each source history is generated once from two Sobol initialization evaluations followed by sequential independent BO to 25 total evaluations. The nested prefixes are $M_{\rm hist}\in\{2,5,10,25\}$. The main mature-fleet comparison instead uses eight source initialization evaluations followed by 17 sequential BO evaluations, so the two 25-evaluation endpoints need not be numerically identical.
-
-\section{\JWrev{Reference-Controller Optimization and Convergence Check}}
-
-\JWrev{For each target system, a reference controller is computed separately for performance evaluation. Its cost is never used for GP fitting, acquisition, objective normalization, or infeasibility handling.} Its global-search stage uses 1024 Sobol points before eight bounded Powell refinements, and the resulting best candidate is scored on an independent reference-test bank with 20 stochastic episodes per maneuver. To check whether the 1024-point global search is sufficiently dense, we performed a nested Sobol convergence audit on one target from each vehicle family using prefixes of a common 4096-point design. The best 1024-point Sobol value differed from the corresponding 4096-point value by only 0.018\% on average. This supports numerical convergence of the search resolution used in the final reference computation, while not constituting a proof of global optimality.
-
-\section{Additional Result Diagnostics}
-
-\paragraph{RGPE adaptation.}
-Across the 120 held-out targets, the mean target-model weight is 0.703 at $n=3$, decreases to 0.076 at $n=5$, and rises to 0.124 by $n=12$. The mean number of source models retained by the 95th-percentile dilution guard decreases from 28.9 at $n=3$ to 20.5 at $n=12$. Ensemble-weight entropy rises from 1.54 at $n=3$ to approximately 3.06 at $n=5$ before declining to 2.50 at $n=12$. Thus RGPE is not equivalent to uniform averaging: it redistributes weight strongly and becomes more selective as target evidence accumulates. \JWrev{Its restricted mean} is $N_{5\%}=4.625$, compared with 6.717 for independent BO and 3.083 for both pooled warm starts. Because RGPE was selected after the original confirmatory analysis, its paired inferential quantities are exploratory: relative to global pooling, the mean difference is $+1.542$ evaluations with 95\% bootstrap interval $(0.92,2.28)$ and Wilcoxon $p=0.0009$. Figure~\ref{fig:threshold_views} complements these mean comparisons with cumulative attainment and fixed-budget success probabilities.
-
-\begin{figure}[h]
-\centering
-\begin{minipage}[t]{0.47\textwidth}
-    \centering
-    \figurepdf{\linewidth}{figures/fig4a_n5pct_ecdf.pdf}\\[-0.5mm]
-    {\small (a) Cumulative observed target attainment.}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.47\textwidth}
-    \centering
-    \figurepdf{\linewidth}{figures/fig4b_n5pct_success_probability.pdf}\\[-0.5mm]
-    {\small (b) Fixed-budget success probabilities.}
-\end{minipage}
-\caption{Additional threshold-based views of target-system sample efficiency. Unresolved independent-BO runs remain right-censored rather than being treated as successes at the final budget.}
-\label{fig:threshold_views}
+\includegraphics[width=.67\textwidth]{figures/fedbo200/budget_tradeoff.pdf}
+\caption{Whole-drive means for the same 360 completed cases. Open circles are the 100-test catalogues and filled squares are the 200-test catalogues. Arrows join each method's budgets. The 100-test means retain two B and two D constraint violations in the completed cohort; failures are counted separately. E reduces its rate activity more than D, while D improves tracking more strongly.}
 \end{figure}
 
-\paragraph{Near-optimum landscape overlap.}
-\MGnew{To assess near-best agreement in the same five-fleet study, we compute the Jaccard overlap of each system's 13 lowest-cost feasible points on the shared 128-point Sobol grid, using all feasible points when fewer than 13 exist.} Table~\ref{tab:near_optimum_overlap} shows that the near-best regions are also strongly aligned. \MGnew{Across all 2175 pairs, the median overlap is 0.75 and the mean is 0.847. An overlap of at least 0.75 occurs in 94.3\% of pairs.} The cross-family result is nearly identical, with mean 0.835, median 0.75, and 94.4\% of pairs at or above 0.75. The median pairwise overlap within each of the five development fleets is 0.75, so the descriptive bootstrap interval of the fleet-level median is also $(0.75,0.75)$.
+\section{Preselected Traces and Supporting Driving Checks}
+The archived trace rule fixes programme seed 10100, client 0 and noise repeat 0 on both roads. These examples were selected before the 200-test results; programme 10100 is the one programme with higher D/E mean driving cost at 200. They illustrate continuous deployment, not a selected success case.
 
-\begin{table}[h]
+\begin{figure}[htbp]
 \centering
-\caption{Post-hoc overlap of near-best calibration regions on the common 128-point Sobol grid. \MGnew{The overlap is the Jaccard index of each system's up to 13 lowest-cost feasible grid points.}}
-\label{tab:near_optimum_overlap}
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-Scope & $n$ & Mean & Median & 5th pct. & $P(\mathrm{overlap}\ge0.75)$\\
-\midrule
-All pairs & 2175 & 0.847 & 0.75 & 0.556 & 0.943\\
-Same family & 675 & 0.872 & 1.00 & 0.556 & 0.941\\
-Cross family & 1500 & 0.835 & 0.75 & 0.556 & 0.944\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-% Removed in purple revision pass: implementation-history note on the unavailable secondary metric.
-
-The source-coverage experiment holds the source pool at nine systems and changes the number of same-family sources. It tests whether the global-versus-weighted conclusion depends on full fleet access or on a particular source composition. Figure~\ref{fig:coverage_sensitivity} summarizes this sensitivity.
-
-\begin{figure}[h]
-\centering
-\figurepdf{0.62\textwidth}{figures/fig5b_coverage_sensitivity.pdf}
-\caption{Sensitivity to same-family source coverage in a nine-source pool.}
-\label{fig:coverage_sensitivity}
+\includegraphics[width=.49\textwidth]{figures/fedbo200/trace_bends.pdf}\hfill
+\includegraphics[width=.49\textwidth]{figures/fedbo200/trace_lane_changes.pdf}
+\caption{Preselected 200-test D/E tracking traces: bends (left), lane changes (right), seed 10100, client 0, repeat 0. Aggregate effects in the main manuscript include every programme and both repeats.}
 \end{figure}
 
-Figure~\ref{fig:maturity_savings} reports the second source-maturity view as paired experiment savings rather than absolute restricted mean.
+All 360 noise-array hashes match the archive, and all four new modes share one array within a case. No 200-test steering-angle or rate clipping is observed. All 377 source output files, 3,240 archived/new outcomes, 48,600 boundary-window rows and paired bootstrap tables were audited without new simulation. Two representative trace archives independently reproduce 54 RMSE/rate/steering statistics. The common-eligible 100/200 D comparison retains 358 cases and yields 25.96\% lower cost and 5.29\,cm lower tracking RMSE. Neither a catalogue nor a failed case is removed from the all-case failure denominator.
 
-\begin{figure}[h]
-\centering
-\figurepdf{0.62\textwidth}{figures/fig7b_fleet_maturity_savings.pdf}
-\caption{Paired mean number of target evaluations saved relative to independent BO versus source maturity.}
-\label{fig:maturity_savings}
-\end{figure}
+Primary pooled D/E driving effects are cost $-19.02\%$, RMSE $-3.74$\,cm and rate RMS $+3.87\%$. Secondary mean-programme percentage effects are $-17.97\%$, $-23.60\%$ and $+4.44\%$, respectively. Cost intervals are below zero for D versus A/B/E under both estimators. Different estimators can give different intervals for other components; they are retained separately in the machine-readable output.
 
+\section{Reproduction and Protocol Freeze}
+The protocol lock is \path{docs/protocol/fedbo_200_freeze.json}. It pins study signatures, source commits, the budget, the exploration setting and all input fingerprints. The 200-test cap is a finite stopping choice based on diminishing late returns; it does not establish convergence. Changes to the plant, controller, context rule, gain pool or objective define a new experiment rather than a figure regeneration.
+
+From the repository root, \path{python code/scripts/make_fedbo_200_figures.py} audits the locked files and regenerates ten publication PDFs, an editable overview and tables directly from saved records. It performs no BO, GP refit, vehicle rollout or expensive decision replay. The corresponding \texttt{status} command verifies exports, and \texttt{collect} stages only publication figures, tables and their manifest. Detailed analysis is reproduced with \path{python code/scripts/analyze_tracking_continuous_200.py}. Original studies and their result archives remain unchanged.
 \end{document}

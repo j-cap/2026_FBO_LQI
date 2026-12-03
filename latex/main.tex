@@ -1,281 +1,242 @@
 \documentclass{l4dc2026}
-
-% Review anonymity: the public L4DC 2027 instructions currently do not state a
-% double-blind requirement. Keep the named-author/default class mode unless the
-% OpenReview submission instructions explicitly request the optional [anon] mode.
-% The L4DC 2027 site currently links the 2026 class. Keep the organizer-supplied
-% PMLR header unchanged here; replace l4dc2026.cls with the official 2027 class
-% when the organizers publish it rather than overriding volume/year manually.
-
-% The L4DC class loads amsmath, amssymb, natbib, graphicx, url, and algorithm2e.
+% Existing supplied publisher class and author list retained for this draft.
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage{times}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes-regular.otf}[
+    BoldFont=texgyretermes-bold.otf,
+    ItalicFont=texgyretermes-italic.otf,
+    BoldItalicFont=texgyretermes-bolditalic.otf]
+\fi
+\usepackage{booktabs}
+\usepackage{bm}
 \usepackage{flafter}
-\usepackage{placeins}
-\usepackage{times}\usepackage{xcolor}\newcommand{\MGrev}[1]{#1}\definecolor{MGpurple}{RGB}{0,0,0}\newcommand{\MGnew}[1]{#1}
-
-\definecolor{JWgreen}{RGB}{0,0,0}\newcommand{\JWrev}[1]{#1}
-
 \newcommand{\calD}{\mathcal{D}}
-\newcommand{\Nfive}{N_{5\%}}
-\newcommand{\distdyn}{d^{\mathrm{dyn}}}
-\newcommand{\placeholderfigurewide}[1]{%
-    \fbox{\parbox[c][4.5cm][c]{0.96\textwidth}{\centering\small
-    \textbf{FIGURE PLACEHOLDER}\\[1.5mm]#1}}}
-\newcommand{\figurepdf}[2]{%
-    \IfFileExists{#2}{%
-        \includegraphics[width=#1]{#2}%
-    }{%
-        \fbox{\parbox[c][3.4cm][c]{#1}{\centering\small
-        \textbf{PDF FIGURE PENDING}\\[1.5mm]\texttt{#2}}}%
-    }%
-}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\ind}{\mathbb{I}}
+\newcommand{\rms}{\operatorname{RMS}}
+\newcommand{\rmse}{\operatorname{RMSE}}
+\newcommand{\figfile}[2]{\includegraphics[width=#1]{figures/fedbo200/#2.pdf}}
 
-\title[Fleet-Informed BO for Controller Calibration]{\JWrev{Fleet-Informed Bayesian Optimization for Controller Calibration across Heterogeneous Systems}}
-
+\title[Fleet-Assisted BO for Tracking Control]{Fleet-Assisted Bayesian Optimization for Trajectory-Tracking Controller Calibration}
 \coltauthor{%
-\Name{Jakob Weber} \and
-\Name{Markus Gurtner}\\
+\Name{Jakob Weber} \and \Name{Markus Gurtner}\\
 \addr{Center for Vision, Automation and Control, AIT Austrian Institute of Technology GmbH, Vienna, Austria}
 \AND
 \Name{Adrian Trachte}\\
 \addr{Robert Bosch GmbH, Renningen, Germany}
 \AND
 \Name{Andreas Kugi}\\
-\addr{Automation and Control Institute, TU Wien, Vienna, Austria; AIT Austrian Institute of Technology, Vienna, Austria}%
-}
+\addr{Automation and Control Institute, TU Wien, Vienna, Austria; AIT Austrian Institute of Technology, Vienna, Austria}}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Controller calibration is often repeated from scratch for every new system variant, even when previously commissioned systems have already explored the same controller-weight space. We study when such historical black-box evaluations transfer across heterogeneous dynamical systems. For LQI yaw-rate control of heterogeneous vehicle lateral dynamics, normalized source-system observations warm-start a Gaussian-process surrogate while model identification and gain synthesis remain target-specific. 
-\JWrev{Across 120 held-out target-calibration problems, fleet-informed Bayesian optimization reduces the mean number of target evaluations needed to reach within 5\% of the reference controller's tracking cost from 6.72 to 3.08, a 54\% reduction, with counts capped at the 12-evaluation budget.} 
-A post-hoc ranking-weighted transfer-BO baseline also benefits from source data but requires 4.63 evaluations on average. With ten historical evaluations available from each source, fleet-informed BO recovers about 93\% of the reduction in target-system experiments obtained with 25 evaluations per source. A post-hoc landscape diagnostic finds that, despite the differing vehicle dynamics, \MGrev{2174 of 2175 system pairs have calibration-cost Spearman correlations of at least 0.95 on jointly feasible points.} Correspondingly, dynamics-aware source weighting provides no measurable advantage over simple pooling. The results show that task-level calibration landscapes can be substantially more transferable than the underlying plant dynamics.
+Fleet controller calibration can share both tested gains and their measured costs. We investigate the additional value of cost information when every client already pays to verify peer gains. A shared/local Gaussian-process model is compared with a local model having the same marginal prior, candidate pool, exploration multiplier and budget. On ten programmes of nine homogeneous simulated vehicles, 200 paid tests per client yield near-reference controllers in 92.28\% of evaluated contexts, versus 86.30\% for the matched local model. Failed tests consume the budget. Deploying the saved catalogues through a common scheduler on two continuous routes gives 19.02\% lower mean combined cost and reduces mean tracking RMSE from 14.72 to 10.97\,cm. Steering-rate RMS is 3.87\% higher, with an interval including zero. The earlier 100-test steering reduction does not persist. These results support additional fleet cost information for finite-budget calibration and deployment under the specified scheduler, without establishing convergence or a general steering-efficiency advantage.
 \end{abstract}
 
 \begin{keywords}
-Bayesian optimization, controller calibration, transfer learning, data-efficient control, heterogeneous dynamical systems, LQI
+Bayesian optimization, controller calibration, fleet learning, Gaussian processes, trajectory tracking
 \end{keywords}
 
 \section{Introduction}
-Controller calibration is an important but expensive part of commissioning modern dynamical systems. 
-Even when the controller structure follows from model-based design, parameters such as linear-quadratic regulator or integral-control weights determine the final compromise between tracking performance, control effort, and robustness. 
-Bayesian optimization (BO) is attractive for this setting because it can optimize low-dimensional controller parameters from a limited number of expensive closed-loop evaluations~\citep{frazier2018tutorial,marco2016lqr,berkenkamp2016safe,schillinger2017safe,vonrohr2024local}.
+Tracking-controller gains determine the compromise between error and actuator activity, but can be expensive to tune experimentally. Bayesian optimization (BO) learns a performance surrogate from limited closed-loop evaluations \citep{marco2016lqr,frazier2018tutorial}. A fleet offers two information channels: a \emph{controller proposal} from another vehicle, and a \emph{cost observation} that can improve the model used to choose future tests.
 
-A fleet of related systems alters this optimization problem. 
-Vehicles or machines are commissioned repeatedly, so previously calibrated systems have already evaluated controller parameters that a newly arriving system would otherwise have to rediscover. 
-Reusing these observations can reduce target-system experimentation, but only if the corresponding control-performance landscapes are sufficiently aligned.
-Plant heterogeneity therefore creates a transfer question that is distinct from ordinary single-system BO: \emph{when are controller-calibration observations from one dynamical system informative for another?}
+If one method receives peer gains and another does not, an improvement does not identify a benefit from cost-model sharing. Likewise, a lower scalar objective does not establish improvement in every physical component. A deployment comparison should retain tracking and steering metrics while keeping the scheduling rule fixed.
 
-\JWrev{We investigate this question by transferring LQI design weights while retaining system-specific controller synthesis. Each system identifies its own model and recomputes the feedback gain for every candidate weight vector, yielding personalized controllers even when design weights are shared.}
-\MGnew{Systems share only the three parameters defining their LQI design weights and the resulting normalized tracking error.}
-Hence successful transfer requires similarity of the induced calibration objectives, not equality of the underlying dynamics or controllers.
+We investigate the additional value of cost observations when every method already verifies peer controllers. Clients tune three lateral-feedback gains in a common finite pool. Their assigned operating context contains reference speed and frequency. The fleet-assisted method conditions a shared/local Gaussian-process (GP) cost model on eligible observations delivered from earlier rounds. A matched local GP retains the same marginal prior and peer-verification rule but conditions its cost model on its own observations. After tuning, the locally tested gains are deployed on continuous routes using a prescribed interpolation and filtering rule. Figure~\ref{fig:overview} separates this deployment stage from the learning and communication loop.
 
-\subsection{Related work and positioning}
-BO has been used for automatic controller tuning in LQR, PI, and safety-constrained calibration problems~\citep{marco2016lqr,berkenkamp2016safe,schillinger2017safe,vonrohr2024local}. 
-Transfer-learning BO reuses observations or surrogate information from related optimization tasks~\citep{joy2019transfer,tighineanu2022transfer,perrone2018scalable}. 
-Multi-task BO jointly models related tasks with structured Gaussian processes, while ranking-weighted GP ensembles (RGPE) weight source-task surrogates by agreement with target rankings.~\citep{feurer2018rgpe}. 
-Federated and collaborative BO consider optimization with information distributed across agents~\citep{dai2020fts,dai2021dpfts,chen2025collaborative}, while federated control and identification exchange model or design information across heterogeneous dynamical systems~\citep{wang2026fedlqr,weber2026ifac}.
+BO-based controller tuning and safety-constrained parameter optimization are established approaches \citep{marco2016lqr,berkenkamp2023safe,vonrohr2024local}. Our eligibility penalty is a heuristic and does not provide the safety guarantees studied in that literature. Multi-task BO, hierarchical transfer GPs and collaborative constrained-GP models couple related objectives \citep{swersky2013multitask,tighineanu2022transfer,chen2025collaborative}. Federated Thompson sampling exchanges sampled surrogate parameters based on random features, including extensions with differential privacy \citep{dai2020fts,dai2021dpfts}. Our implementation instead exchanges tested-gain proposals and eligible scalar calibration records. It makes no parameter-only or differential-privacy claim. The contribution is a controlled controller-calibration and deployment study of the additional cost-information channel, rather than a new GP covariance family or convergence result.
 
-\JWrev{These approaches motivate a complementary question: does plant heterogeneity require selective transfer of controller-calibration observations? Different plants may rank the same design weights similarly, making broad pooling effective, whereas conflicting rankings can cause negative transfer. We therefore compare simple pooling with dynamics-based source weighting to assess whether physical similarity improves transfer. Our focus is the reuse of calibration observations, with privacy mechanisms and distributed surrogate training outside the scope.}
-
-\JWrev{We examine this question on heterogeneous nonlinear vehicle lateral dynamics using the workflow in Figure~\ref{fig:concept}. Each target begins with two local evaluations and uses normalized source observations to guide further LQI calibration. We measure the additional target experiments required, treating source histories as prior commissioning experience. The primary comparison was fixed before evaluating 20 held-out fleets. RGPE was added subsequently as an exploratory comparator using the same histories, targets, and evaluation protocol.}
+We formulate a budget-matched comparison separating paid peer verification from cost sharing. We assess recommendation quality, calibration failures and physical cost components through 200 tests, followed by deployment under a common scheduler. The examined cohort and 100-test continuation make the uncertainty summaries descriptive rather than independent confirmation.
 
 \begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=0.96\textwidth]{figures/concept.pdf}
-    \caption{Fleet-informed controller calibration.
-    Normalized source observations warm-start target BO, while model identification and gain synthesis remain system-specific. 
-    Only new target evaluations count toward commissioning cost.
-    Raw trajectories and feedback gains are not shared.}
-    \label{fig:concept}
+\centering
+\figfile{.98\textwidth}{overview}
+\caption{Information flow during tuning and deployment. All methods pay to verify peer gain proposals. D additionally uses eligible fleet cost records in its shared/local posterior; A, B and E fit cost models to local observations. Only locally tested eligible gains enter the deployed catalogue. The common scheduler is prescribed, and the learning/communication loop stops before continuous driving.}
+\label{fig:overview}
 \end{figure}
-%
 
-\JWrev{This study makes three contributions:}
-\begin{samepage}
-\begin{itemize}
-    \item We formulate fleet-informed calibration of personalized controllers through normalized observations in a shared three-dimensional weight space, separating historical source evaluations from new target experiments. 
-    \item Across 120 held-out calibration problems, pooling reduces budget-restricted mean target effort from 6.72 to 3.08 evaluations, compared with 4.63 for post-hoc RGPE. Ten historical evaluations per source recover 93\% of the saving obtained with 25.
-    \item A post-hoc diagnostic finds calibration-cost Spearman correlations of at least \MGrev{0.95 for 2174 of 2175 system pairs on jointly feasible points, despite plant heterogeneity}. 
-    Dynamics-aware weighting provides no measurable improvement over pooling.
-\end{itemize}
-\end{samepage}
+\section{Contextual Controller Calibration}
+Consider $N$ clients with dynamics $\dot x_i=f_i(x_i,u_i)$, measured states $\tilde x_i=x_i+\nu_i$, and a reference path with pose $(X^{\mathrm{ref}},Y^{\mathrm{ref}},\psi^{\mathrm{ref}})$, speed $v^{\mathrm{ref}}$ and curvature $\kappa^{\mathrm{ref}}$. The studied fleet has identical plant parameters, but different context assignments and noise realizations. We use a nonlinear six-state bicycle model with Pacejka tire forces and friction-circle coupling, with $x=[X,Y,\psi,v_x,v_y,r]^\top$ and $u=[\delta,a_x]^\top$.
 
-\section{Problem Formulation}
-
-\subsection{System-specific controller calibration}
-Consider heterogeneous systems $i\in\mathcal C$ with nonlinear dynamics in state-space representation
+\subsection{Controller and paid observation}
+The tunable lateral feedback is parameterized directly by physical gains $\theta=[K_y,K_\psi,K_r]^\top\in\calG$. Let $\tilde e_y,\tilde e_\psi$ be lateral and heading errors from the measured vehicle state to the reference. The requested steering is
 \begin{equation}
- \mathbf{x}_{i,k+1}=\mathbf{f}_i(\mathbf{x}_{i,k},u_{i,k},\mathbf{w}_{i,k}),
+ \delta_{\mathrm{fb}}=K_y\tilde e_y+K_\psi\tilde e_\psi+K_r(r^{\mathrm{ref}}-\tilde r),
+ \qquad \delta_{\mathrm{ff}}=\arctan((l_f+l_r)\kappa^{\mathrm{ref}}).
+ \label{eq:controller}
+\end{equation}
+Feedback and total steering are angle-limited, and the applied steering increment is rate-limited. The longitudinal controller is fixed. Each paid calibration request executes one 25\,s noisy episode at an assigned context $c=(v^{\mathrm{ref}},f^{\mathrm{ref}})$. The reference lateral-acceleration demand is a smoothly enveloped sinusoid with peak $2.5\,\mathrm{m/s^2}$. The learner observes eligibility $e\in\{0,1\}$ and, only for eligible tests, the objective
+\begin{equation}
+ J(\theta,c)=\frac{\rmse(e_y)}{0.25\,\mathrm m}
+             +\frac{\rms(\dot\delta_{\mathrm{applied}})}{10^\circ/\mathrm s},
  \qquad
- \mathbf{y}_{i,k}=\mathbf{h}_i(\mathbf{x}_{i,k},\mathbf{v}_{i,k}),
- \label{eq:true_plant_generic}
+ \dot\delta_{{\mathrm{applied}},k}=\frac{\delta_k-\delta_{k-1}}{T_s}.
+ \label{eq:cost}
 \end{equation}
-\JWrev{where $\mathbf w_{i,k}$ and $\mathbf v_{i,k}$ denote process disturbances and measurement noise, respectively. A linear control-design model is identified separately for each system,}
+The score uses simulated physical errors. The derivative is the sampled applied steering rate, including the first increment from $\delta_{-1}=0$. This objective explicitly penalizes rate activity; steering-angle RMS is a separate diagnostic.
+
+Eligibility requires completion, satisfaction of all recorded state constraints and resolved numerical integration. A recovered constraint violation remains a failed test. Failed and unresolved requests still consume one unit of the client's budget; they inform its local eligibility model but do not become artificial finite regression labels. Context is assigned before acquisition, so BO chooses gains rather than selecting an easier context.
+
+\subsection{Common peer-verification rule}
+After the initial factory-gain test, a client first checks the delivered peer catalogue for its assigned context. If a peer's current eligible incumbent has not been tested locally, the client tests the proposal with the smallest reported donor cost. Otherwise it selects an untested gain using BO. Verification consumes the same local budget as a BO-selected test. A donor cost ranks proposals; it never replaces the receiving client's measurement.
+
+For each context, the recommendation $\hat\theta_{i,c}^{(b)}$ after $b$ tests is the gain with the lowest \emph{locally observed} eligible cost. An unfilled catalogue entry remains missing. Each method maintains its own histories and fleet cache, starting without historical cost records. All decisions in round $b$ use only own observations and messages available after round $b-1$; current observations are published after every client has completed its test.
+
+\section{Cost Models and Matched Comparisons}
+The models predict $y=\log J$ on a common five-dimensional input $z$, comprising scaled log gains, reference speed and log frequency. The comparison retains the experimental identifiers A, B, D and E in Table~\ref{tab:methods}. None is an isolated no-communication baseline: all receive peer gain proposals and donor scores for verification.
+
+\begin{table}[!htbp]
+\centering
+\caption{Cost models and fitting information. Peer gain proposals and local verification are common to every row. The additional cost-record channel distinguishes D from matched E.}
+\label{tab:methods}
+\begin{tabular}{@{}lp{.40\textwidth}p{.37\textwidth}@{}}
+\toprule
+Method & Cost surrogate & Cost observations used for fitting\\
+\midrule
+A & Adaptive local GP, zero prior mean & Own paid tests\\
+B & Local 65-coefficient feature mean plus adaptive residual GP & Own paid tests\\
+D & Exact shared/local contextual GP mixture & Own tests and delivered eligible fleet records\\
+E & Exact local GP with D's marginal prior & Own paid tests\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Shared/local GP and matched local model}
+For D, a sharing fraction $\rho$ specifies the log-cost model
 \begin{equation}
- \mathbf{x}_{k+1}=\hat{\mathbf A}_i\mathbf{x}_k+\hat{\mathbf B}_i u_k.
- \label{eq:identified_model}
+ f_i(z)=\sqrt\rho\,g(z)+\sqrt{1-\rho}\,h_i(z),\quad
+ g,h_i\sim\mathcal{GP}(0,k),\quad y_i=f_i(z)+\epsilon_i,
+ \label{eq:sharedlocal}
 \end{equation}
-For the vehicle study, the state $\mathbf{x}=[\beta,r]^\top$ contains sideslip and yaw rate. Yaw-rate tracking is augmented by integral action, and the LQI state penalty is parameterized by $\boldsymbol{\xi}\in\Xi\subset\mathbb R^3$ as
+where $g$ and all $h_i$ are independent and $\epsilon_i\sim\mathcal N(0,\sigma_n^2)$. Thus
 \begin{equation}
- \color{JWgreen}
- \mathbf Q(\boldsymbol{\xi})
- =\operatorname{diag}\!\left(\frac{10^{\xi_1}}{s_1^2},\frac{10^{\xi_2}}{s_2^2},\frac{10^{\xi_3}}{s_3^2}\right),
- \qquad \mathbf R=1,
- \label{eq:lqi_weights}
+ \operatorname{cov}(f_i(z),f_j(z'))=
+ \big[\rho+(1-\rho)\ind\{i=j\}\big]k(z,z').
+ \label{eq:covariance}
 \end{equation}
-where the fixed channel scales $s_1$, $s_2$, and $s_3$ are shared across all systems. Every calibration vector $\boldsymbol{\xi}$ is converted into a target-specific gain,
+The marginal prior for every client is $k$, independently of $\rho$. We use a Mat\'ern-$5/2$ kernel plus a constant term, and average posteriors over $\rho\in\{0,.25,.5,.75,.95,1\}$ with uniform prior weights updated by Gaussian marginal likelihood. Predictive variance includes both within-component variance and between-component mean variation. E is the $\rho=0$ local model with exactly the same kernel and observation-noise settings. D/E therefore controls the marginal prior, candidate pool, peer rule and BO exploration multiplier while changing the cost information used to condition predictions.
+
+The active-input dictionary contains every distinct eligible training input. Its whitened representation gives exact GP conditioning at those inputs, and prediction retains the conditional variance at unobserved inputs. It is not a fixed-rank approximation over the public gain grid. Eligible records are identified by sender, trial and input, so independent repeated observations are retained. The covariance structure follows established hierarchical GP modelling, without a novelty claim for that construction.
+
+\subsection{Local alternatives and acquisition}
+A learns local GP length scales and amplitude. B additionally fits a ridge-regularized linear mean in 64 fixed Mat\'ern random features and an intercept, using its own eligible log costs. Its residual GP is adaptive as in A. D/E keep their matched base kernel fixed. D/A and D/B therefore compare practical tuning strategies, while D/E is the principal control for the additional cost-information channel.
+
+When no peer verification is pending, every method minimizes
 \begin{equation}
- \mathbf K_i(\boldsymbol{\xi})
- =\operatorname{LQI}\!\left(\hat{\mathbf A}_i,\hat{\mathbf B}_i,\hat{\mathbf C}_i,
- \mathbf Q(\boldsymbol{\xi}),\mathbf R\right).
- \label{eq:lqi_gain}
+ a_i(z)=\mu_i(z)-\beta_{\mathrm{BO}}s_i(z)
+               -\lambda\log\max(\hat p_i(z),p_{\min}),
+ \qquad \beta_{\mathrm{BO}}=0.5,
+ \label{eq:acquisition}
 \end{equation}
-Thus the same $\boldsymbol{\xi}$ can produce different gains on different plants. \MGrev{Shared observations relate LQI design weights to normalized closed-loop tracking RMSE, rather than to the quadratic LQI design cost.} \MGnew{Supplementary Sections 1 and 4 detail the weight parameterization and evaluation episodes, and Section 6 reports additional landscape comparisons.}
+over untested gains in the assigned context. Here $\hat p_i$ is the same kernel-smoothed estimate of local eligibility, using local successes and failures; $\lambda=1$ and $p_{\min}=10^{-6}$. The factor 0.5 multiplies posterior standard deviation directly. It is common to A/B/D/E, including the continued histories. This penalty does not certify safe exploration.
 
-\subsection{Transferable calibration records and evaluation metric}
-A previously calibrated source system $j$ contributes normalized task-level observations
+The learned quantities are the log-cost surrogate and, for D, posterior weights over cross-client sharing fractions. The controller delivered to deployment is the locally tested gain catalogue. Plant parameters, controller structure and deployment scheduler are not learned. Messages contain scalar calibration observations and gain identifiers rather than raw trajectories; this distinction does not imply privacy of the cost observations.
+
+\section{Frozen Experimental Protocol}
+\subsection{Fleet, contexts and budget}
+Ten programme seeds each contain nine homogeneous compact-vehicle clients. The common plant has mass 1220\,kg, yaw inertia $1500\,\mathrm{kg\,m^2}$, axle distances 1.05 and 1.45\,m, and friction coefficient 0.9. Measurements of position, heading, longitudinal speed and yaw rate are noisy; test/noise assignments are paired across methods. The common pool contains 1,292 gain vectors, including factory gains $[.005,.1,.1]^\top$. Approximate coordinate ranges are $K_y\in[.0005,.15]$ and $K_\psi,K_r\in[.01,1]$.
+
+The 18 contexts cross speeds from 20 to 30\,m/s in 2\,m/s steps with frequencies $\{.1,.3,.6\}$\,Hz. They are not different vehicle families. Each client's first 24 assignments follow its original programme; the continuation preserves that prefix and uses balanced three-frequency blocks with independently assigned speeds. Each method receives 200 tests per client, including initialization, verification and failed requests. There are 72,000 charged requests over all methods and programmes. The 100-test states are continued without resetting models, histories or communication caches.
+
+Steering angle and rate limits are $12^\circ$ and $300^\circ/\mathrm s$, with acceleration limits $[-6,3]\,\mathrm{m/s^2}$. Eligibility limits are peak lateral error 2\,m, sideslip $6^\circ$ and speed error 2\,m/s. The controller updates at $T_s=.05$\,s. RK4 refinement uses 1, 2, 4 and 8 substeps while holding controls and noise fixed; eligibility requires agreement between successive resolutions under frozen tolerances. The supplementary material provides the remaining settings.
+
+\subsection{What near-reference success measures}
+Let $\calC_{s,i}^{24}$ be the \emph{distinct} contexts in client $i$'s original 24 assignments in programme $s$. This set is fixed for all budget comparisons. An offline empirical reference gain is selected per context from the same public pool using two separate archived calibration repeats. Its performance and the paid recommendations are scored on four common held-out noise repeats, unavailable to the learners. Denote the reference mean cost by $J_c^{\mathrm{ref}}$. A recommendation succeeds only if it exists, is eligible on every held-out repeat, and satisfies
 \begin{equation}
- \calD_j^{\rm hist}
- =\left\{\left(\boldsymbol{\xi}_{j,m},\tilde y_{j,m}\right)\right\}_{m=1}^{M_j},
- \qquad
- \tilde y_{j,m}=\frac{J_j(\boldsymbol{\xi}_{j,m})}{J_j^{\rm base}},
- \label{eq:historical_data}
+ \overline J^{\mathrm{val}}_{s,i,c}(\hat\theta_{s,i,c}^{(b)})
+ \leq 1.05J_c^{\mathrm{ref}}.
+ \label{eq:success}
 \end{equation}
-\MGnew{where $J_j^{\rm base}$ is the cost under the fixed baseline controller. For system $i$, the tracking cost averages the yaw-rate RMSE over $E$ episodes,} {\color{MGpurple}
-\begin{equation} 
-    J_i(\boldsymbol{\xi})=\frac{1}{E}\sum_{e=1}^{E}\sqrt{\frac{1}{K_e}\sum_{k=1}^{K_e}\left(r_{i,k}^{(e)}(\boldsymbol{\xi})-r_{\mathrm{ref},k}^{(e)}\right)^2}. 
-\label{eq:tracking_cost}
-\end{equation}}
-%
-\MGnew{Here $K_e$ is the number of samples in episode $e$, and $r_{i,k}^{(e)}$ and $r_{\mathrm{ref},k}^{(e)}$ are the measured and reference yaw rates.} \JWrev{Each record contains only the three calibration coordinates and the normalized scalar cost $\tilde y_{j,m}$ defined in~\eqref{eq:historical_data}.} Historical records belonging to the target itself are excluded.
-
-The paper reports incremental target-system effort. \JWrev{Let $J_i^{\rm ref}$ denote the tracking cost of a system-specific reference controller computed separately for evaluation.} It is obtained from 1024 Sobol candidates followed by bounded local refinement and is scored on an independent reference-test bank. It never enters GP fitting or acquisition. \JWrev{After each target evaluation, the controller with the lowest observed calibration cost is evaluated on a separate test bank shared with the reference controller. These test scores do not guide BO. Let $J_{i,\mathrm{test}}^{\mathrm{best}}(n)$ denote the lowest test cost among these controllers through evaluation $n$. The reference-relative regret is} {\color{MGpurple}\begin{equation} r_i^{\mathrm{ref}}(n)=\frac{J_{i,\mathrm{test}}^{\mathrm{best}}(n)-J_i^{\rm ref}}{J_i^{\rm ref}}. \label{eq:reference_regret}\end{equation}} \MGnew{The 5\% hitting time is}
+The primary statistic is
 \begin{equation}
- T_{i,5\%}
- =\min\left\{n:J_{i,\mathrm{test}}^{\mathrm{best}}(n)\le1.05J_i^{\rm ref}\right\}.
- \label{eq:n5}
+ S(b)=\frac1{10}\sum_{s=1}^{10}\frac1{9}\sum_{i=1}^{9}
+ \frac{\sum_{c\in\calC_{s,i}^{24}}\ind\{\text{\eqref{eq:success} and eligible}\}}
+ {|\calC_{s,i}^{24}|}.
+ \label{eq:successrate}
 \end{equation}
-All target-calibration runs share a maximum local budget of $B=12$ target-system evaluations, comprising two Sobol initialization evaluations and at most ten BO-selected evaluations. We report the restricted mean $N_{i,5\%}=\min(T_{i,5\%},B)$ and treat unresolved runs as right-censored in success summaries.
+Missing or ineligible recommendations contribute zero, so costs are not averaged only over successful contexts. This measures the fraction of context-specific controllers meeting a \emph{combined-cost quality threshold}; it is neither a tracking-only metric nor the probability that a whole catalogue is satisfactory. The reference is empirical, not a certified global optimum. Results on all 18 contexts provide a denominator sensitivity.
 
-\section{Fleet-Informed Bayesian Optimization}
+Conditional physical-cost comparisons use common complete eligible client policies, with their counts retained. Programme-cluster bootstrap intervals resample all nine clients together. The 200-test cap was adopted after examining the 100-test curves. It defines finite-budget performance; it does not prove convergence or independence from earlier development choices.
 
-At local evaluation $n$, the target optimizer fits one GP to \JWrev{its local observations $\calD_i^{\rm local}(n)$ combined with the available source histories},
+\subsection{Continuous deployment under a common scheduler}
+Each paid gain catalogue is frozen at 100 or 200 tests. It is evaluated on two 180\,s synthetic roads containing smooth bends or exact 3.5\,m lane changes, with planned speed varying from 20 to 30\,m/s. A five-second preview of planned lateral demand determines a reference-only frequency descriptor. The descriptor is calibrated using reference signals, projected onto the context range, and updated every .5\,s; low-demand windows retain the preceding frequency.
+
+The gain target $\theta_k^\star$ is obtained by convex interpolation of catalogue gains in speed and log frequency. Starting at the factory gains, the applied gains satisfy
 \begin{equation}
- \calD_i^{(n)}
- =\calD_i^{\rm local}(n)\cup\bigcup_{j\ne i}\calD_j^{\rm hist}.
- \label{eq:pooled_dataset}
+ \theta_{k+1}=(1-\alpha)\theta_k+\alpha\theta_k^\star,
+ \qquad \alpha=1-\exp(-T_s/\tau_g),\qquad \tau_g=.5\,\mathrm s.
+ \label{eq:scheduler}
 \end{equation}
-The GP and expected-improvement acquisition rule are otherwise unchanged from ordinary BO. This deliberately simple full-pooling baseline isolates the value of cross-system calibration information rather than introducing a new acquisition function or task kernel. It therefore tests whether transfer is already explained by objective alignment before introducing more expressive multi-task BO machinery. The search space is $\Xi=[-3,3]^3$, and every target begins with the same two-point Sobol initialization. \MGnew{Detailed GP settings are listed in Supplementary Section 2.}
+Missing entries use factory gains. There are no controller-state resets, BO queries, GP fits or fleet messages during driving. This prescribed scheduler is shared across methods; we do not optimize it or establish stability of the time-varying feedback.
 
-\JWrev{We compare three methods.} \emph{Independent BO} uses only target observations. \emph{Global warm start} assigns all source records unit weight. \emph{Dynamics-weighted warm start} tests whether physically similar sources should be trusted more strongly. We additionally evaluate \emph{RGPE}~\citep{feurer2018rgpe} post hoc as an established transfer-BO comparator, using the frozen confirmatory source histories and target protocol. RGPE fits one GP per historical source task and one target GP and then weights their predictions according to posterior-sampled ranking loss on the observed target points. \JWrev{Local RLS identification yields the model vector $\hat{\boldsymbol{\theta}}_i=\operatorname{vec}([\hat{\mathbf A}_i\;\hat{\mathbf B}_i]^\top)\in\mathbb R^6$ and precision $\hat{\mathbf W}_i$.} Without using family labels, we define
-\begin{align}
- (\distdyn_{ij})^2
- &=\left(\hat{\boldsymbol{\theta}}_i-\hat{\boldsymbol{\theta}}_j\right)^\top
- \frac{\hat{\mathbf W}_i+\hat{\mathbf W}_j}{2}
- \left(\hat{\boldsymbol{\theta}}_i-\hat{\boldsymbol{\theta}}_j\right), \nonumber\\
- s_{ij}&=\exp\!\left(-\frac{(\distdyn_{ij})^2}{2\ell_d^2}\right),
- \qquad
- \alpha_{ij}=\frac{\alpha_0}{\max(s_{ij},0.02)},
- \label{eq:dyn_weighting}
-\end{align}
-where $\ell_d$ is the median pairwise-distance bandwidth and $\alpha_{ij}$ is the source-record GP noise. If dynamics similarity predicts transfer usefulness, this weighting should outperform global pooling.
-
-\section{Experimental Design}
-
-\paragraph{Vehicle benchmark and local identification.}
-The benchmark uses a two-state lateral bicycle model for local LQI synthesis and a nonlinear tire-force plant for closed-loop evaluation, creating deliberate model mismatch. Each realization contains 30 systems from three families: \emph{nominal}, \emph{payload} with $m$ increased by 20\% and $I_z$ by 25\%, and \emph{tire-degraded} with $C_f$ reduced by 25\%. Within each family, $m$, $I_z$, $C_f$, $C_r$, and constant rollout speed $U$ receive independent $\pm2.5\%$ multiplicative scatter. \MGnew{The fleet generator admits only variants with a feasible baseline controller. No resampling was needed in the confirmatory fleets.} Family labels are never provided to BO. \MGrev{Each system identifies its discrete model by RLS over eight 6\,s episodes under a fixed nominal-model LQI controller, with forgetting factor $0.99$ and no added open-loop excitation.} \MGnew{Supplementary Sections 3 and 4 give the plant, identification, and feasibility details.}
-
-\paragraph{Calibration task.}
-\MGnew{Every BO query averages yaw-rate RMSE over six episodes: three stochastic repetitions for each lane-change half-duration $T_{\rm lc}\in\{1,2\}$\,s.} Candidates are infeasible if LQI synthesis fails, $|\beta|>6^\circ$, or \MGnew{the steering-angle increment exceeds $0.2618$\,rad per simulation step, equivalent to approximately $300^\circ$/s.} \MGnew{Feasibility is checked after each simulated rollout. Physical deployment would require an additional safety mechanism to prevent constraint violations during evaluation.} The same task distribution and constraints are used for source histories, target calibration, and the \JWrev{reference-controller search}.
-
-\paragraph{Held-out evaluation.}
-\JWrev{The evaluation uses 20 fleet realizations that were not used to develop the three primary methods.} In each realization, every system first contributes a 25-evaluation independent-BO history. Six systems, two per family, are then treated in turn as new targets. Their own histories are removed, leaving $29\times25=725$ source records. Each target receives two local Sobol evaluations and at most ten BO-selected evaluations, producing 120 target-calibration problems. The post-hoc RGPE comparison reuses these exact frozen histories, targets, and budgets without altering the primary methods. Fleet realization is the statistical replication unit. For the pre-specified comparisons, paired method differences are computed after averaging the six targets within each realization. The 95\% intervals use 10,000 bootstrap resamples, with Wilcoxon signed-rank tests on the same 20 realization-level differences. The same paired summaries are reported for RGPE only as exploratory post-hoc analyses, not confirmatory inference. A nested source-maturity study exposes $M_{\rm hist}\in\{2,5,10,25\}$ records per source while keeping the target protocol fixed.
-
-\paragraph{Post-hoc calibration-landscape analysis.}
-After observing that dynamics weighting did not improve the pre-specified comparison, we added an exploratory mechanistic diagnostic using the first five development-fleet realizations, selected by seed order rather than outcome. All 30 systems in each fleet are evaluated on one fixed 128-point Sobol design shared across systems and realizations. Each grid point is scored with the same six-episode calibration objective used by BO: three stochastic noise realizations for each of the two lane-change maneuvers. The maneuver distribution is common across systems, while the deterministic episode seeds are client-specific. For each pair, rank correlation is computed only on jointly feasible calibration points,
-\begin{equation}
- \rho_{ij}^{J}
- =\operatorname{Spearman}\!\left(
- \{J_i(\boldsymbol{\xi}^{(m)})\}_{m\in\mathcal F_{ij}},
- \{J_j(\boldsymbol{\xi}^{(m)})\}_{m\in\mathcal F_{ij}}
- \right),
- \label{eq:landscape_similarity}
-\end{equation}
-where $\mathcal F_{ij}$ is the jointly feasible index set. \MGnew{The study contains $5\binom{30}{2}=2175$ within-realization system pairs.} These pairs are not treated as independent replicates: realization-level summaries are computed within each of the five fleets. Because only five fleets enter this post-hoc analysis, bootstrap intervals across fleets are used only as descriptive uncertainty summaries, not as confirmatory population inference.
+Ten programmes, nine clients, two roads and two noise repeats give 360 paired cases per policy. The 200-test study simulates four policies per case (1,440 new drives) and reuses the factory and four 100-test policies (1,800 archived outcomes). Exact reference/context arrays are reused, and all 360 new noise-array hashes match their archived counterparts. Whole-drive tracking, rate and cost are compared on common completed and common eligible cohorts. Every planned case remains in the failure denominator. A terminated trajectory has no whole-drive cost. The primary relative effect is the ratio of pooled paired case means; the mean of within-programme percentage effects is a secondary estimator. Intervals use 20,000 bootstrap draws of the ten programme clusters, preserving their dependent clients, roads and noise repeats.
 
 \section{Results}
-
-\subsection{Fleet warm start halves target-system experimentation}
-\JWrev{Figure~\ref{fig:convergence} shows reference-relative regret over the target-evaluation budget.} All transfer methods improve over independent BO, with the two pooled warm starts converging fastest.
-
-\begin{figure}[!htbp]
-\centering
-\figurepdf{0.88\textwidth}{figures/fig3_confirmatory_convergence.pdf}
-\caption{Held-out convergence over 20 fleet realizations and 120 target-calibration problems. \JWrev{Curves show median reference-relative regret evaluated on separate test episodes.} Shaded bands show the interquartile range across target problems. RGPE transfers useful source information, while global and dynamics-weighted pooling converge fastest.}
-\label{fig:convergence}
-\end{figure}
-
-Independent BO has a budget-restricted mean $N_{5\%}$ of 6.717 evaluations, compared with 3.083 for global warm start, a 54.1\% reduction. The paired realization-level difference is $-3.633$ evaluations with 95\% bootstrap CI $(-5.01,-2.37)$ and Wilcoxon $p=0.0005$. In the additional post-hoc comparison, RGPE has lower restricted mean target effort than independent BO, with $N_{5\%}=4.625$ and paired difference $-2.092$ evaluations. The corresponding exploratory paired summaries are 95\% bootstrap interval $(-3.52,-0.69)$ and Wilcoxon $p=0.0151$. Relative to global pooling, RGPE requires 1.542 more evaluations on average. The exploratory interval is $(0.92,2.28)$ with $p=0.0009$. Independent BO reaches the 5\% criterion within budget for 95 of 120 targets (79.2\%), RGPE for 118 of 120 (98.3\%), and both pooled warm starts for all 120. Detailed threshold-attainment curves are reported in the supplementary material.
-
-\subsection{Moderate source maturity captures most of the benefit}
-Figure~\ref{fig:maturity} varies the amount of historical experience available from each source. With $M_{\rm hist}=2$, the restricted mean $N_{5\%}=6.475$ remains close to independent BO. It decreases to 5.667 for $M_{\rm hist}=5$ and to 3.525 for $M_{\rm hist}=10$, where all 120 targets reach the criterion within budget. At $M_{\rm hist}=25$, the restricted mean keeps decreasing to 3.283.
+\subsection{Fleet cost information improves finite-budget quality coverage}
+Figure~\ref{fig:tuning} shows the primary success curves and failed-test tradeoff. At 24 tests, success for A/B/D/E is 19.69/25.47/40.11/21.32\%; at 100 it is 67.37/68.36/79.13/71.29\%. Additional tests improve every method. At 200, D reaches 92.28\%, compared with 85.07\% for A, 87.91\% for B and 86.30\% for matched E (Table~\ref{tab:calibration}). The D/E difference is 5.98 percentage points, with descriptive 95\% interval $[4.02,8.27]$. On the full 18-context grid, D/E success is 92.59/86.79\%, preserving the finding.
 
 \begin{figure}[!htbp]
 \centering
-\figurepdf{0.58\textwidth}{figures/fig7a_fleet_maturity_absolute.pdf}
-\caption{Target-system sample efficiency versus source-fleet maturity. Historical source records are nested prefixes of independent-BO trajectories. Error bars use fleet realization as the resampling unit. The top axis reports the total number of source records available to a target.}
-\label{fig:maturity}
+\begin{minipage}{.49\textwidth}\centering\figfile{\linewidth}{success}\end{minipage}\hfill
+\begin{minipage}{.49\textwidth}\centering\figfile{\linewidth}{failed_requests}\end{minipage}
+\caption{Tuning quality and calibration failures under the common budget. Left: fraction of original encountered contexts meeting the 5\% empirical-reference threshold, with descriptive 95\% programme-cluster intervals. Right: failed paid tests through budgets 100 (hatched) and 200 (solid). Failures consume the budget and remain distinct from recommendation quality.}
+\label{fig:tuning}
 \end{figure}
 
-Ten evaluations per source recover approximately 93\% of the mean experiment saving obtained with 25 evaluations while using only 40\% of the per-source historical budget. The major gain therefore appears between five and ten evaluations per source. Deeper histories mainly improve the remaining tail of slower target calibrations. The $M_{\rm hist}=25$ sensitivity endpoint differs slightly from the main mature-fleet result because the nested study uses a common two-point source initialization rather than the main eight-point mature-history initialization.
+\begin{table}[!htbp]
+\centering
+\caption{Calibration at 200 tests per client. Success averages over the fixed original context sets. Failed-test percentages use all 18,000 paid requests per method. Eligible catalogues satisfy the held-out eligibility rules in every context of the primary set, regardless of the 5\% quality target.}
+\label{tab:calibration}
+\input{generated/fedbo200/calibration_table.tex}
+\end{table}
 
-\subsection{Post-hoc landscape alignment is consistent with effective pooling}
-The exploratory landscape diagnostic shows that the studied plant variation coexists with limited calibration-landscape heterogeneity. Figure~\ref{fig:landscape} compares physical variation with pairwise calibration-landscape alignment.
+D has the lowest cumulative failed-test rate at 200 (7.99\%), although B has the fewest failures through 100. In tests 101--200, D fails on 417/9,000 requests, compared with 1,525/1,178/1,218 for A/B/E. This is a calibration outcome, not a guarantee of safe exploration. Average context success also differs from whole-catalogue quality: only 15/90 D catalogues meet the 5\% target in every primary context, versus 6/4/6 for A/B/E. D does not dominate B in complete eligible catalogue coverage.
+
+\subsection{Late-budget returns diminish and the component tradeoff changes}
+For D, the paired mean held-out cost decreases 4.14\% from 100 to 200 tests on 87/90 common complete eligible client policies, with interval $[-5.23,-3.11]\%$. From 150 to 200, the decrease is .68\% on 88/90 policies, with interval $[-.88,-.48]\%$. Additional experiments still improve the recommendations, but their incremental cost benefit becomes smaller; no convergence claim follows.
+
+On the 82/90 common complete eligible D/E policies at 200, D's held-out tuning cost is .88\% lower, tracking RMSE is .34\,cm lower, and steering-rate RMS is 4.17\% higher. The rate interval is $[1.13,6.81]\%$. At 100, the matched rate difference was $-9.82\%$. This reversal also occurs on the same 76 policies eligible for every method at every late checkpoint, so it is not explained only by changing conditional cohorts. Those future-eligibility-conditioned comparisons remain supporting diagnostics. Sharing cost information improves quality coverage and changes the tradeoff found; it does not uniformly reduce steering activity.
+
+\subsection{The 200-test catalogues improve deployed tracking and cost}
+All 1,440 new drives complete, satisfy the recorded state constraints and pass integration resolution. Table~\ref{tab:driving} reports whole-drive means and Figure~\ref{fig:deployment} shows paired component effects. The common-completed and common-eligible cohorts coincide for the four 200-test policies. D has the lowest mean tracking RMSE and combined cost, while B has the lowest mean rate activity.
+
+\begin{table}[!htbp]
+\centering
+\caption{Continuous driving with the 200-test catalogues: 360 paired cases per method. The factory controller is reused from the archive. Every new policy is eligible on every case. The cost is defined in~\eqref{eq:cost}.}
+\label{tab:driving}
+\input{generated/fedbo200/driving_table.tex}
+\end{table}
 
 \begin{figure}[!htbp]
 \centering
-\begin{minipage}[t]{0.38\textwidth}
-    \centering
-    \figurepdf{\linewidth}{figures/fig2a_vehicle_parameter_heterogeneity.pdf}\\[-0.5mm]
-    {\small (a) Vehicle-parameter heterogeneity.}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.57\textwidth}
-    \centering
-    \figurepdf{\linewidth}{figures/fig2b_dynamics_vs_landscape_similarity.pdf}\\[-0.5mm]
-    {\small (b) Dynamics distance versus calibration-landscape similarity.}
-\end{minipage}
-\caption{Post-hoc landscape diagnostic. \MGnew{Panel (b) contains all 435 system pairs within each of five development fleets, giving 2175 pairs.} The studied plant heterogeneity coexists with high calibration-landscape alignment: rank correlation remains high across the dynamics-distance range on jointly feasible calibration points, and 2174 of 2175 pairs satisfy $\rho_{ij}^{J}\ge0.95$.}
-\label{fig:landscape}
+\begin{minipage}{.325\textwidth}\centering\figfile{\linewidth}{deployment_cost}\end{minipage}\hfill
+\begin{minipage}{.325\textwidth}\centering\figfile{\linewidth}{deployment_tracking}\end{minipage}\hfill
+\begin{minipage}{.325\textwidth}\centering\figfile{\linewidth}{deployment_rate}\end{minipage}
+\caption{D minus each comparator on the 360 common eligible 200-test driving cases. Relative changes use pooled paired means; tracking changes are absolute centimetres. Bars are descriptive 95\% programme-cluster intervals. D improves cost and tracking, while steering-rate effects depend on the comparator and do not support a general reduction.}
+\label{fig:deployment}
 \end{figure}
 
-Across all 2175 pairs, 2174 pairs (99.95\%) satisfy $\rho_{ij}^{J}\ge0.95$, with a minimum of 0.9496. Mean correlation is 0.992 for same-family pairs and 0.987 for cross-family pairs. Alignment also persists in the near-best region: the Jaccard overlap of \MGnew{each system's up to 13 lowest-cost feasible grid points} has median 0.75 (mean 0.847), and 94.3\% of all pairs and 94.4\% of cross-family pairs have overlap at least 0.75. The within-fleet Spearman association between dynamics and landscape similarity has median 0.245 across the five development fleets. Its 95\% bootstrap interval $(0.162,0.288)$ is reported only as a descriptive uncertainty summary. The objectives are therefore not identical, but their ordering is highly conserved.
+Against E, D reduces mean cost by 19.02\% (interval $[-24.25,-11.90]\%$) and mean tracking RMSE by 3.74\,cm (interval $[-4.98,-2.23]$\,cm). This corresponds to 25.43\% lower RMSE. The steering-rate point estimate is 3.87\% higher, with interval $[-2.44,8.74]\%$; it provides no resolved reduction or formal equivalence result. Cost is also 13.99\% lower than A and 24.03\% lower than B. D uses 5.10\% higher rate RMS than B, with interval $[1.42,9.35]\%$. Both pooled and programme-averaged cost comparisons favor D against A/B/E, with intervals below zero.
 
-\MGnew{Consistent with this structure, the tested dynamics-aware weighting in~\eqref{eq:dyn_weighting} provides no measurable improvement over global pooling, see Figure~\ref{fig:null_pairwise}.} The paired realization-level difference in restricted $N_{5\%}$ is $0.000$ evaluations with 95\% CI $(-0.05,+0.04)$ and Wilcoxon $p=1.000$. This null result applies to the present precision-weighted distance and GP-noise attenuation, not to every possible task-aware transfer model.
+The D/E cost advantage occurs on both roads: $-10.39\%$ on bends and $-24.79\%$ on lane changes. Tracking differences are $-1.56$ and $-5.93$\,cm, respectively, and both road-specific intervals are below zero. D has lower programme-mean cost than E in 9/10 programmes and lower drive-level cost in 293/360 pairs. Omitting any single programme retains a pooled cost difference between $-21.35\%$ and $-17.79\%$. These drive counts are descriptive, not 360 independent experimental replications.
 
-\begin{figure}[!htbp]
-\centering
-\figurepdf{0.50\textwidth}{figures/fig5a_global_vs_weighted_parity.pdf}
-\caption{Per-realization parity between global and dynamics-weighted warm start on the held-out fleets. Points near the identity line indicate that dynamics-aware attenuation does not improve target-system sample efficiency.}
-\label{fig:null_pairwise}
-\end{figure}
+Relative to its own 100-test catalogue, D improves mean RMSE from 16.62 to 10.97\,cm and mean cost from .839 to .610 ($-27.24\%$). Its two earlier state-constraint failures disappear. Retaining only the 358 pairs eligible at both budgets still yields $-25.96\%$ cost and $-5.29$\,cm RMSE. The improvement extends beyond the two formerly failed cases. D's rate RMS changes little (1.742 to $1.715\,^\circ/\mathrm s$), whereas E reduces its rate by 19.62\%. This explains why D's 100-test deployment-rate advantage does not persist at 200. No 200-test steering limiter clipping is observed in the saved diagnostics.
 
-A separate nine-source coverage study, reported in the supplementary material, confirms that this conclusion does not depend on access to all 29 peers or on a particular same-family source composition.
+\section{Discussion and Limitations}
+Near-reference coverage scores fixed sinusoidal contexts. Continuous driving tests interpolated and filtered gains along different planned references. The 4.14\% held-out tuning-cost improvement and 27.24\% driving-cost improvement concern different tasks and weightings; one is not an estimate of the other. The saved results do not identify which individual gain update caused the deployment improvement.
 
-% Allow text to continue while remaining figures float.
-\section{Discussion}
-The experiments support a distinction between \emph{plant heterogeneity} and \emph{task-landscape heterogeneity}. The vehicle families are physically distinguishable, while the post-hoc landscape diagnostic shows strongly aligned LQI calibration rankings. In this regime, broad historical coverage is more valuable than either the tested dynamics-based attenuation or RGPE's target-adaptive source weighting. In the exploratory post-hoc comparison, RGPE has lower target effort than independent BO but remains 1.54 evaluations slower than global pooling. Its weights redistribute strongly and prune more sources as target data accumulate, consistent with spending scarce early target information distinguishing sources whose calibration landscapes are already highly aligned. More heterogeneous task distributions may instead favor selective or multi-task transfer.
+The D/E comparison supports additional cost information when peer proposals already exist. It does not compare against an isolated learner or establish scheduler optimality. The learned gain catalogue is deployed without adaptive GP updates or federation during driving. The protocol carries scalar observations; no communication-efficiency or privacy benefit is established.
 
-The source-maturity result qualifies this conclusion. Two shared initialization points provide little benefit because they repeatedly sample the same locations across the fleet. Sequential source BO diversifies the historical coverage, and the major improvement appears between five and ten evaluations per source. Thus prior fleet experience is useful only after it has explored enough of the shared calibration space. Beyond that point, deeper histories primarily reduce tail risk.
-
-The transferable information object is the task-level record $(\boldsymbol{\xi},\tilde y)$ rather than a plant model or feedback gain. At $M_{\rm hist}=10$, a target receives 290 such four-scalar records from 29 sources. This is compact relative to raw time-series data, but the reported 54\% reduction concerns \emph{incremental target-system experimentation}. The historical evaluations were generated during earlier commissioning and are not free.
-
-Still, several limitations remain. Validation is simulation based, and the study considers one three-dimensional LQI parameterization for a lateral-control task within a typical, narrow constant-speed operating regime. Higher-dimensional controller classes or more heterogeneous task distributions may exhibit weaker landscape alignment and may favor selective or multi-task BO models. Feasibility is assessed from completed simulated rollouts rather than guaranteed before execution. Physical deployment would therefore require an external safety mechanism such as a certified safety filter, backup controller, or safe acquisition strategy. The dynamics-aware ablation uses one fixed distance-to-noise mapping (median distance bandwidth and a 0.02 weighting floor). We do not claim that its null result covers all dynamics-informed transfer schemes. \JWrev{The reference-controller search is numerically well converged but does not prove global optimality.} Finally, the work characterizes transferability and sample efficiency rather than privacy or communication-optimal distributed BO.
+The evidence is limited to a homogeneous simulated fleet, one controller structure, a finite gain pool and two synthetic roads. Planned-reference context is available; robustness to state-dependent context-estimation errors is not established. The examined cohort and continued budgets make the bootstrap intervals descriptive. Zero observed deployment failures do not imply zero future failure probability, and smooth gain interpolation does not certify stability. Larger budgets, heterogeneous plants and real hardware remain different validation settings. The 200-test cap reports a finite-budget result with diminishing late returns, rather than escalating until a preferred component tradeoff appears.
 
 \section{Conclusion}
-Fleet-informed BO reuses normalized controller-calibration observations across heterogeneous dynamical systems while retaining target-specific model identification and gain synthesis. Across 120 held-out vehicle calibration problems, this reduces the budget-restricted mean target effort from 6.72 to 3.08 evaluations. Ten historical evaluations per source recover about 93\% of the mature-fleet saving. In a post-hoc comparison, simple pooling also outperforms the RGPE transfer-BO baseline. \MGnew{Despite heterogeneous plant dynamics and personalized feedback gains, calibration landscapes are strongly aligned: 2174 of 2175 system pairs satisfy $\rho_{ij}^{J}\ge0.95$. This is consistent with feedback compensating for plant differences and helps explain why broad sharing of calibration observations is effective in the studied regime.}
+With paid peer-gain verification held common, sharing eligible fleet cost observations improves finite-budget context-quality coverage over a matched local GP. At 200 tests per client, the resulting catalogues also improve tracking and combined cost on continuous routes under the unchanged scheduler. The steering-rate comparison changes with budget and does not justify a general lower-activity claim. The evidence links collaborative cost learning during calibration to deployment of locally tested gains, while preserving the distinction between tuning quality, actuator activity and runtime scheduling.
 
 \bibliography{references}
-
 \end{document}
